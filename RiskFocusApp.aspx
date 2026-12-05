@@ -203,7 +203,7 @@
             </div>
             <span id="connStatusPill" onclick="app.openAuthModal()" class="cursor-pointer px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6f9f2] text-[#1fa97c] border border-[#38c998]/30 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#2cb687] animate-pulse"></span>
-                <span id="connStatusText">SharePoint DB</span>
+                <span id="connStatusText">Google Sheets / Local</span>
             </span>
         </div>
 
@@ -220,9 +220,14 @@
                 </button>
             </div>
 
+            <button onclick="app.syncOfflineQueueNow()" id="offlineQueueBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-rotate"></i>
+                <span id="offlineQueueText">รอซิงค์ 0</span>
+            </button>
+
             <button onclick="app.openAuthModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
-                <span id="authBtnLabel" class="hidden sm:inline">เชื่อมต่อ SharePoint</span>
+                <i class="fa-solid fa-table text-emerald-400"></i>
+                <span id="authBtnLabel" class="hidden sm:inline">เชื่อมต่อฐานข้อมูล</span>
             </button>
         </div>
     </div>
@@ -292,13 +297,18 @@
             <!-- Bottom Site Info Card -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 text-xs">
                 <div class="flex items-center justify-between">
-                    <span class="font-semibold text-slate-700">ฐานข้อมูล SharePoint</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">25 Lists</span>
+                    <span class="font-semibold text-slate-700">ฐานข้อมูลออนไลน์</span>
+                    <span id="sideDbBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Google Sheets</span>
                 </div>
-                <p class="text-[11px] text-slate-500 truncate">kpsugar.sharepoint.com/sites/SafetySection</p>
-                <button onclick="app.openEquipmentModule(app.currentList.listName, 'home')" class="w-full py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100 transition text-[11px]">
-                    <i class="fa-solid fa-grid-2 mr-1 text-[#2cb687]"></i>เปิดหน้าตรวจแบบคลาสสิก
-                </button>
+                <p id="sideDbUrlText" class="text-[11px] text-slate-500 truncate">ยังไม่ได้ระบุ Web App URL</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="app.openAuthModal()" class="py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100 transition text-[11px]">
+                        <i class="fa-solid fa-gear mr-1 text-[#2cb687]"></i>ตั้งค่า DB
+                    </button>
+                    <button onclick="app.syncAllFromGoogleSheets(true)" class="py-1.5 rounded-xl bg-[#e6f9f2] text-[#1fa97c] font-bold hover:bg-emerald-100 transition text-[11px]">
+                        <i class="fa-solid fa-rotate mr-1"></i>ซิงค์ชีต
+                    </button>
+                </div>
             </div>
         </aside>
 
@@ -833,15 +843,15 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: SHAREPOINT CONNECTION & VERCEL SETTINGS ==================== -->
+    <!-- ==================== MODAL: DATABASE CONNECTION (GOOGLE SHEETS + SHAREPOINT) ==================== -->
     <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <div class="bg-gradient-to-r from-[#38c998] to-[#1fa97c] px-5 py-4 text-white flex items-center justify-between">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-[#38c998] to-[#1fa97c] px-5 py-4 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-database text-white text-lg"></i>
+                    <i class="fa-solid fa-table text-white text-lg"></i>
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base">ตั้งค่าเชื่อมต่อฐานข้อมูล SharePoint Online</h3>
-                        <p class="text-[11px] text-emerald-100">https://kpsugar.sharepoint.com/sites/SafetySection</p>
+                        <h3 class="font-bold text-sm sm:text-base">ตั้งค่าฐานข้อมูล Google Sheets & SharePoint</h3>
+                        <p class="text-[11px] text-emerald-100">บันทึกจริงครบทุกอุปกรณ์ + อัปโหลดรูปลง Google Drive อัตโนมัติ</p>
                     </div>
                 </div>
                 <button onclick="app.closeAuthModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
@@ -849,38 +859,75 @@
                 </button>
             </div>
 
-            <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
-                <div class="p-3.5 rounded-2xl bg-[#e6f9f2] border border-[#38c998]/30 space-y-1">
-                    <p class="font-bold text-slate-800">สถานะปัจจุบัน: <span id="modalConnModeText" class="text-[#1fa97c]">พร้อมใช้งาน (25 SharePoint Lists)</span></p>
-                    <p class="text-xs text-slate-600">Tenant ID: <code>347ca76b-9b40-4ac0-a875-96431e138901</code></p>
-                </div>
-
-                <!-- Option 1: Microsoft 365 Popup Login (MSAL) -->
-                <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                    <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
-                        <i class="fa-brands fa-microsoft text-sky-500"></i>
-                        <span>วิธีที่ 1: ล็อกอิน Microsoft 365 ผ่านเบราว์เซอร์ (MSAL)</span>
-                    </h4>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Azure AD Application (Client) ID:</label>
-                        <input type="text" id="msalClientIdInput" placeholder="วาง Client ID (เช่น xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50" />
+            <div class="p-5 space-y-4 overflow-y-auto text-xs sm:text-sm text-slate-700">
+                <div class="p-3.5 rounded-2xl bg-[#e6f9f2] border border-[#38c998]/30 space-y-1.5">
+                    <p class="font-bold text-slate-800">สถานะปัจจุบัน: <span id="modalConnModeText" class="text-[#1fa97c]">กำลังตรวจสอบ...</span></p>
+                    <div id="sheetQuickLinkWrap" class="hidden flex items-center justify-between pt-1">
+                        <a id="openGoogleSheetBtn" href="#" target="_blank" class="text-xs font-bold text-[#1fa97c] hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดไฟล์ Google Sheet โดยตรง
+                        </a>
+                        <button onclick="app.syncAllFromGoogleSheets(true)" class="px-2.5 py-1 rounded-lg bg-white text-[#1fa97c] border border-[#38c998]/40 text-[11px] font-bold hover:bg-emerald-50">
+                            <i class="fa-solid fa-rotate mr-1"></i>ดึงข้อมูลล่าสุด
+                        </button>
                     </div>
-                    <button onclick="app.signInWithMSAL()" class="w-full py-2.5 rounded-xl soft-pill-mint font-bold text-xs transition">
-                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>บันทึก Client ID และล็อกอิน Microsoft 365
+                </div>
+
+                <!-- PRIMARY OPTION: Google Sheets (Apps Script Web App URL) -->
+                <div class="p-4 rounded-2xl border-2 border-[#38c998]/50 bg-[#f7fdfb] space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel text-[#1fa97c]"></i>
+                            <span>แนะนำ: เชื่อมต่อ Google Sheets + Google Drive</span>
+                        </h4>
+                        <span class="px-2 py-0.5 rounded-full bg-[#e6f9f2] text-[#1fa97c] text-[10px] font-extrabold">ฟรี / ไม่ต้องล็อกอิน</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        นำไฟล์ <code>google-apps-script/Code.gs</code> ไปวางใน Apps Script ของ Google Sheet แล้ว Deploy เป็น Web App (Anyone) จากนั้นวาง URL ที่ลงท้ายด้วย <code>/exec</code> ด้านล่างนี้:
+                    </p>
+                    <input type="text" id="googleSheetUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-white focus:border-[#38c998] outline-none" />
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="app.testGoogleSheetsConnection()" class="py-2.5 rounded-xl bg-white border border-[#38c998] text-[#1fa97c] hover:bg-emerald-50 font-bold text-xs transition">
+                            <i class="fa-solid fa-plug-circle-check mr-1"></i>ทดสอบเชื่อมต่อ
+                        </button>
+                        <button onclick="app.saveGoogleSheetsUrl()" class="py-2.5 rounded-xl soft-pill-mint font-bold text-xs transition">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกและซิงค์เลย
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offline Queue Box -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-slate-800 text-xs">คิวรอส่งข้อมูล (Offline Sync Queue)</p>
+                        <p class="text-[11px] text-slate-500" id="modalQueueStatusText">ไม่มีรายการค้างส่ง</p>
+                    </div>
+                    <button onclick="app.syncOfflineQueueNow()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs shrink-0">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i>ซิงค์คิวตอนนี้
                     </button>
                 </div>
 
-                <!-- Option 2: Power Automate Webhook URL -->
-                <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                    <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-bolt text-[#ff9f59]"></i>
-                        <span>วิธีที่ 2: เชื่อมต่อผ่าน Power Automate HTTP Webhook</span>
-                    </h4>
-                    <input type="text" id="flowWebhookInput" placeholder="วาง HTTP POST URL จาก Power Automate (ถ้ามี)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50" />
-                    <button onclick="app.saveWebhookUrl()" class="w-full py-2.5 rounded-xl soft-pill-peach font-bold text-xs transition">
-                        บันทึก Webhook URL
-                    </button>
-                </div>
+                <!-- Collapsible SharePoint Advanced Options -->
+                <details class="rounded-2xl border border-slate-200 p-3.5">
+                    <summary class="font-bold text-slate-700 cursor-pointer text-xs flex items-center justify-between">
+                        <span><i class="fa-brands fa-microsoft text-sky-500 mr-1.5"></i>ตัวเลือกเพิ่มเติม: เชื่อมต่อ SharePoint Online (MSAL / Webhook)</span>
+                    </summary>
+                    <div class="mt-3 space-y-3 pt-3 border-t border-slate-100">
+                        <div class="space-y-2">
+                            <label class="block text-[11px] font-semibold text-slate-500">Azure AD Application (Client) ID:</label>
+                            <input type="text" id="msalClientIdInput" placeholder="วาง Client ID (ถ้าใช้งาน SharePoint)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50" />
+                            <button onclick="app.signInWithMSAL()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+                                ล็อกอิน Microsoft 365 (MSAL)
+                            </button>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[11px] font-semibold text-slate-500">Power Automate HTTP Webhook URL:</label>
+                            <input type="text" id="flowWebhookInput" placeholder="วาง HTTP POST URL (ถ้ามี)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono bg-slate-50" />
+                            <button onclick="app.saveWebhookUrl()" class="w-full py-2 rounded-xl soft-pill-peach font-bold text-xs transition">
+                                บันทึก Webhook URL
+                            </button>
+                        </div>
+                    </div>
+                </details>
             </div>
         </div>
     </div>
@@ -944,6 +991,12 @@
             msalInstance: null,
             accessToken: null,
             webhookUrl: localStorage.getItem('ksp_flow_webhook') || '',
+            googleSheetsUrl: localStorage.getItem('ksp_google_sheets_url') || '',
+            googleSheetName: localStorage.getItem('ksp_google_sheet_name') || '',
+            googleSheetFileUrl: localStorage.getItem('ksp_google_sheet_file_url') || '',
+            serverHasGoogleSheets: false,
+            sheetRecordsByListId: {},
+            sheetConnected: false,
 
             async init() {
                 this.currentList = this.config.equipmentLists[0];
@@ -954,6 +1007,14 @@
                 this.renderCategoriesAccordion();
                 this.renderManualsScreen();
 
+                // รองรับการส่งลิงก์ Google Sheets Web App URL ผ่าน Query String (?gsurl=...) เพื่อตั้งค่าเครื่องหน้างานอัตโนมัติ
+                const params = new URLSearchParams(window.location.search);
+                const gsParam = params.get('gsurl');
+                if (gsParam && gsParam.includes('script.google.com')) {
+                    this.googleSheetsUrl = gsParam.trim();
+                    localStorage.setItem('ksp_google_sheets_url', this.googleSheetsUrl);
+                }
+
                 const savedClientId = localStorage.getItem('ksp_msal_client_id');
                 if (savedClientId) {
                     const el = document.getElementById('msalClientIdInput');
@@ -963,9 +1024,21 @@
                     const el = document.getElementById('flowWebhookInput');
                     if (el) el.value = this.webhookUrl;
                 }
+                if (this.googleSheetsUrl) {
+                    const el = document.getElementById('googleSheetUrlInput');
+                    if (el) el.value = this.googleSheetsUrl;
+                }
+
+                this.updateOfflineQueueBadge();
+                await this.checkConnectionStatus();
+
+                // หากเชื่อมต่อ Google Sheets อยู่ ให้ดึงข้อมูลจริงทั้งหมดทุกหมวดอุปกรณ์มาอัปเดต Dashboard ทันที
+                if (this.hasGoogleSheetsConfigured()) {
+                    await this.syncAllFromGoogleSheets(false);
+                    await this.syncOfflineQueueNow(true);
+                }
 
                 // Support deep linking ?list=...
-                const params = new URLSearchParams(window.location.search);
                 const qList = params.get('list');
                 if (qList) {
                     const match = this.config.equipmentLists.find(l => l.listName === qList || l.shortName === qList);
@@ -976,7 +1049,183 @@
                     await this.loadItemsForCurrentList(false);
                 }
 
-                await this.checkConnectionStatus();
+                // ซิงค์คิวอัตโนมัติเมื่อกลับมาออนไลน์
+                window.addEventListener('online', () => {
+                    if (this.hasGoogleSheetsConfigured()) {
+                        this.syncOfflineQueueNow(true);
+                    }
+                });
+            },
+
+            hasGoogleSheetsConfigured() {
+                return Boolean(this.googleSheetsUrl || this.serverHasGoogleSheets);
+            },
+
+            async callGoogleSheetsApi(method, paramsObj, bodyObj) {
+                if (this.googleSheetsUrl) {
+                    if (method === 'GET') {
+                        const url = new URL(this.googleSheetsUrl);
+                        Object.keys(paramsObj || {}).forEach(k => url.searchParams.set(k, String(paramsObj[k])));
+                        const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+                        const text = await res.text();
+                        return JSON.parse(text);
+                    } else {
+                        const res = await fetch(this.googleSheetsUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            redirect: 'follow',
+                            body: JSON.stringify(bodyObj || {})
+                        });
+                        const text = await res.text();
+                        return JSON.parse(text);
+                    }
+                }
+                if (this.serverHasGoogleSheets) {
+                    if (method === 'GET') {
+                        const qs = new URLSearchParams(paramsObj || {}).toString();
+                        const res = await fetch('/api/sharepoint?' + qs);
+                        return await res.json();
+                    } else {
+                        const res = await fetch('/api/sharepoint', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(bodyObj || {})
+                        });
+                        return await res.json();
+                    }
+                }
+                throw new Error('GOOGLE_SHEETS_NOT_CONFIGURED');
+            },
+
+            async syncAllFromGoogleSheets(showToast = false) {
+                if (!this.hasGoogleSheetsConfigured()) {
+                    if (showToast) this.toast('กรุณาวาง Google Apps Script URL ก่อนซิงค์', 'warning');
+                    return false;
+                }
+                try {
+                    const data = await this.callGoogleSheetsApi('GET', { action: 'LOAD_ALL' });
+                    if (data && data.ok) {
+                        this.sheetConnected = true;
+                        this.sheetRecordsByListId = data.byListId || {};
+                        if (data.sheetName) {
+                            this.googleSheetName = data.sheetName;
+                            localStorage.setItem('ksp_google_sheet_name', data.sheetName);
+                        }
+                        if (data.sheetUrl) {
+                            this.googleSheetFileUrl = data.sheetUrl;
+                            localStorage.setItem('ksp_google_sheet_file_url', data.sheetUrl);
+                        }
+
+                        // อัปเดตตัวเลขรายการจริงในแต่ละอุปกรณ์และแคชลง localStorage เพื่อให้ดูออฟไลน์ได้
+                        this.config.equipmentLists.forEach(l => {
+                            const remoteArr = this.sheetRecordsByListId[l.listId] || [];
+                            l._remoteCount = remoteArr.length;
+                            l.itemCount = remoteArr.length;
+                            localStorage.setItem(this.getLocalItemsKey(l.listId), JSON.stringify(remoteArr));
+                        });
+
+                        this.updateConnectionUi(true, data.sheetName || 'Google Sheets', data.totalRecords || 0);
+                        this.populateReportEquipmentSelect();
+                        this.renderDashboard();
+                        this.renderHomeGrid();
+                        this.renderCategoriesAccordion();
+                        if (this.currentList) {
+                            this.currentItems = this.sheetRecordsByListId[this.currentList.listId] || [];
+                            this.renderBrowseGallery();
+                        }
+                        if (showToast) {
+                            this.toast(`ซิงค์ข้อมูลจาก Google Sheet (${data.sheetName || 'DB'}) สำเร็จ! พบ ${data.totalRecords || 0} รายการ`, 'success');
+                        }
+                        return true;
+                    }
+                } catch (err) {
+                    if (showToast) this.toast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้: ' + err.message, 'error');
+                }
+                return false;
+            },
+
+            updateConnectionUi(connected, sheetName, totalRecords) {
+                const txt = document.getElementById('connStatusText');
+                const modeText = document.getElementById('modalConnModeText');
+                const sideBadge = document.getElementById('sideDbBadge');
+                const sideUrl = document.getElementById('sideDbUrlText');
+                const quickWrap = document.getElementById('sheetQuickLinkWrap');
+                const openBtn = document.getElementById('openGoogleSheetBtn');
+
+                if (connected) {
+                    const label = sheetName ? `Google Sheets: ${sheetName}` : 'Google Sheets (ออนไลน์)';
+                    if (txt) txt.textContent = label;
+                    if (modeText) modeText.textContent = `${label} (${totalRecords} รายการจริง)`;
+                    if (sideBadge) sideBadge.textContent = 'Connected';
+                    if (sideUrl) sideUrl.textContent = sheetName || this.googleSheetsUrl || 'Vercel Env Google Sheets';
+                    if (quickWrap && this.googleSheetFileUrl) {
+                        quickWrap.classList.remove('hidden');
+                        if (openBtn) openBtn.href = this.googleSheetFileUrl;
+                    }
+                }
+            },
+
+            // ==================== OFFLINE SYNC QUEUE ====================
+            getOfflineQueue() {
+                try {
+                    return JSON.parse(localStorage.getItem('ksp_gs_offline_queue') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            },
+
+            saveOfflineQueue(queue) {
+                localStorage.setItem('ksp_gs_offline_queue', JSON.stringify(queue || []));
+                this.updateOfflineQueueBadge();
+            },
+
+            enqueueOfflineAction(actionBody) {
+                const q = this.getOfflineQueue();
+                q.push({ queuedAt: new Date().toISOString(), body: actionBody });
+                this.saveOfflineQueue(q);
+            },
+
+            updateOfflineQueueBadge() {
+                const count = this.getOfflineQueue().length;
+                const btn = document.getElementById('offlineQueueBtn');
+                const txt = document.getElementById('offlineQueueText');
+                const modalTxt = document.getElementById('modalQueueStatusText');
+                if (btn) {
+                    if (count > 0) btn.classList.remove('hidden');
+                    else btn.classList.add('hidden');
+                }
+                if (txt) txt.textContent = `รอซิงค์ ${count}`;
+                if (modalTxt) modalTxt.textContent = count > 0 ? `มี ${count} รายการรออัปโหลดขึ้น Google Sheet` : 'ไม่มีรายการค้างส่ง (ข้อมูลตรงกับ Google Sheet)';
+            },
+
+            async syncOfflineQueueNow(silent = false) {
+                const queue = this.getOfflineQueue();
+                if (queue.length === 0) {
+                    if (!silent) this.toast('ไม่มีรายการค้างส่งในคิว', 'info');
+                    return;
+                }
+                if (!this.hasGoogleSheetsConfigured()) {
+                    if (!silent) this.toast('กรุณาเชื่อมต่อ Google Sheets URL ก่อนซิงค์คิว', 'warning');
+                    return;
+                }
+                const remaining = [];
+                let syncedCount = 0;
+                for (const item of queue) {
+                    try {
+                        const res = await this.callGoogleSheetsApi('POST', null, item.body);
+                        if (res && res.ok) syncedCount++;
+                        else remaining.push(item);
+                    } catch (e) {
+                        remaining.push(item);
+                    }
+                }
+                this.saveOfflineQueue(remaining);
+                if (syncedCount > 0) {
+                    await this.syncAllFromGoogleSheets(false);
+                    if (!silent) this.toast(`ส่งคิวค้างขึ้น Google Sheets สำเร็จ ${syncedCount} รายการ!`, 'success');
+                } else if (!silent) {
+                    this.toast('ยังไม่สามารถส่งคิวได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือ URL', 'warning');
+                }
             },
 
             setViewportMode(mode) {
@@ -1048,6 +1297,10 @@
 
             getAllItemsForListSync(listObj) {
                 const savedLocal = JSON.parse(localStorage.getItem(this.getLocalItemsKey(listObj.listId)) || '[]');
+                // หากเชื่อมต่อ Google Sheets อยู่แล้ว ให้ใช้ข้อมูลจริงจาก Sheet โดยไม่เอา sampleItem เดโมมาปน
+                if (this.sheetConnected) {
+                    return savedLocal;
+                }
                 const items = [...savedLocal];
                 if (listObj.sampleItem) {
                     const sampleId = listObj.sampleItem.ID || listObj.sampleItem.Id;
@@ -1059,8 +1312,9 @@
             },
 
             isItemUnsafe(item, listObj) {
+                if (item && item._sheetIsUnsafe === true) return true;
                 const mf = listObj.metaFields || {};
-                const res = this.readField(item, mf.result);
+                const res = this.readField(item, mf.result) || item?._sheetOverallResult;
                 if (res === 'ไม่ผ่าน' || res === 'Unsafe' || res === 'ผิดปกติ') return true;
                 for (const q of (listObj.questions || [])) {
                     const ans = this.readField(item, q.internalName);
@@ -1414,6 +1668,21 @@
                 if (icon) icon.classList.add('fa-spin');
 
                 try {
+                    // 1. Google Sheets (Primary Live Database)
+                    if (this.hasGoogleSheetsConfigured()) {
+                        const data = await this.callGoogleSheetsApi('GET', { action: 'getItems', listId: listObj.listId });
+                        if (data && data.ok && Array.isArray(data.value)) {
+                            this.sheetConnected = true;
+                            this.currentItems = data.value;
+                            listObj.itemCount = this.currentItems.length;
+                            this.sheetRecordsByListId[listObj.listId] = this.currentItems;
+                            localStorage.setItem(this.getLocalItemsKey(listObj.listId), JSON.stringify(this.currentItems));
+                            if (renderAfter) this.renderBrowseGallery();
+                            return;
+                        }
+                    }
+
+                    // 2. Direct SharePoint REST (when opened as .aspx on SharePoint)
                     if (window.location.hostname.toLowerCase().includes('sharepoint.com')) {
                         const res = await fetch(`${this.config.siteUrl}/_api/web/lists(guid'${listObj.listId}')/items?$top=200&$orderby=Id desc&$expand=AttachmentFiles`, {
                             headers: { 'Accept': 'application/json;odata=nometadata' },
@@ -1428,6 +1697,7 @@
                         }
                     }
 
+                    // 3. Power Automate Webhook
                     if (this.webhookUrl) {
                         const res = await fetch(this.webhookUrl, {
                             method: 'POST',
@@ -1442,6 +1712,7 @@
                         }
                     }
 
+                    // 4. Vercel API SharePoint Fallback
                     const headers = {};
                     if (this.accessToken) headers['Authorization'] = `Bearer ${this.accessToken}`;
                     const apiRes = await fetch(`/api/sharepoint?action=getItems&listId=${listObj.listId}`, { headers });
@@ -1551,7 +1822,8 @@
                 }
 
                 container.innerHTML = items.map((item, idx) => {
-                    const itemId = item.ID || item.Id || (idx + 1);
+                    const itemId = String(item.RecordID || item.ID || item.Id || (idx + 1));
+                    const safeItemId = itemId.replace(/'/g, "\\'");
                     const rawDate = this.readField(item, mf.date) || item.Created;
                     const dateStr = rawDate ? new Date(rawDate).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
                     const dept = this.readField(item, mf.department) || 'ไม่ระบุแผนก';
@@ -1560,7 +1832,7 @@
                     const theme = isUnsafe ? PASTEL_THEMES[4] : PASTEL_THEMES[idx % PASTEL_THEMES.length];
 
                     return `
-                    <div onclick="app.openDetailView(${itemId})"
+                    <div onclick="app.openDetailView('${safeItemId}')"
                          class="p-3.5 rounded-2xl bg-white hover:bg-slate-50/80 border border-slate-100 shadow-sm cursor-pointer flex items-center justify-between gap-3 transition">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-base shrink-0"
@@ -1842,22 +2114,55 @@
                 document.getElementById('formFieldsContainer').innerHTML = qHtml;
             },
 
-            handlePhotoUpload(fieldKey, inputEl) {
+            compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        const img = new Image();
+                        img.onload = () => {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w > h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.onerror = () => resolve(e.target.result);
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            },
+
+            async handlePhotoUpload(fieldKey, inputEl) {
                 const file = inputEl.files?.[0];
                 if (!file) return;
-                const reader = new FileReader();
-                reader.onload = e => {
-                    this.formPhotos[fieldKey] = e.target.result;
+                try {
+                    const dataUrl = await this.compressImageToDataUrl(file, 1280, 0.72);
+                    this.formPhotos[fieldKey] = dataUrl;
                     const img = document.getElementById('preview_' + fieldKey);
                     const wrap = document.getElementById('wrap_preview_' + fieldKey);
                     if (img) {
-                        img.src = e.target.result;
+                        img.src = dataUrl;
                         img.classList.remove('hidden');
                     }
                     if (wrap) wrap.classList.remove('hidden');
-                    this.toast('แนบรูปภาพเรียบร้อยแล้ว', 'success');
-                };
-                reader.readAsDataURL(file);
+                    this.toast('ย่อขนาดและแนบรูปภาพเรียบร้อยแล้ว (พร้อมส่งขึ้น Google Drive)', 'success');
+                } catch (err) {
+                    this.toast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+                }
             },
 
             autoUpdateOverallResult() {
@@ -1883,33 +2188,108 @@
                 event.preventDefault();
                 const listObj = this.currentList;
                 const mf = listObj.metaFields || {};
-
-                const payload = {
-                    Title: document.getElementById('pa_Title')?.value.trim() || ''
-                };
-
-                if (mf.department) payload[this.ODataKey(mf.department)] = document.getElementById('pa_Department')?.value || null;
-                if (mf.contractor) payload[this.ODataKey(mf.contractor)] = document.getElementById('pa_Contractor')?.value.trim() || null;
-                if (mf.date) {
-                    const d = document.getElementById('pa_InspectionDate')?.value;
-                    if (d) payload[this.ODataKey(mf.date)] = new Date(d).toISOString();
-                }
-                if (mf.remark) payload[this.ODataKey(mf.remark)] = document.getElementById('pa_Remark')?.value.trim() || null;
-                if (mf.result) payload[this.ODataKey(mf.result)] = document.getElementById('pa_Result')?.value || null;
-                if (mf.inspector) payload[this.ODataKey(mf.inspector)] = document.getElementById('pa_InspectorName')?.value || null;
-                if (mf.completedDate) {
-                    const cd = document.getElementById('pa_CompletedDate')?.value;
-                    payload[this.ODataKey(mf.completedDate)] = cd ? new Date(cd).toISOString() : null;
+                const submitBtn = document.getElementById('formSubmitBtn');
+                const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกข้อมูลและรูปภาพ...</span>';
                 }
 
+                const titleVal = document.getElementById('pa_Title')?.value.trim() || '';
+                const deptVal = document.getElementById('pa_Department')?.value || '';
+                const contractorVal = document.getElementById('pa_Contractor')?.value.trim() || '';
+                const dateRaw = document.getElementById('pa_InspectionDate')?.value;
+                const dateIso = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
+                const remarkVal = document.getElementById('pa_Remark')?.value.trim() || '';
+                const resultVal = document.getElementById('pa_Result')?.value || 'ผ่าน';
+                const inspectorVal = document.getElementById('pa_InspectorName')?.value || '';
+                const completedRaw = document.getElementById('pa_CompletedDate')?.value;
+                const completedIso = completedRaw ? new Date(completedRaw).toISOString() : '';
+
+                const payload = { Title: titleVal };
+                if (mf.department) payload[this.ODataKey(mf.department)] = deptVal || null;
+                if (mf.contractor) payload[this.ODataKey(mf.contractor)] = contractorVal || null;
+                if (mf.date) payload[this.ODataKey(mf.date)] = dateIso;
+                if (mf.remark) payload[this.ODataKey(mf.remark)] = remarkVal || null;
+                if (mf.result) payload[this.ODataKey(mf.result)] = resultVal || null;
+                if (mf.inspector) payload[this.ODataKey(mf.inspector)] = inspectorVal || null;
+                if (mf.completedDate) payload[this.ODataKey(mf.completedDate)] = completedIso || null;
+
+                const answersObj = {};
                 (listObj.questions || []).forEach(q => {
-                    const val = document.getElementById('pa_q_' + q.internalName)?.value;
-                    if (val) payload[this.ODataKey(q.internalName)] = val;
+                    const val = document.getElementById('pa_q_' + q.internalName)?.value || 'Safe';
+                    payload[this.ODataKey(q.internalName)] = val;
+                    answersObj[q.internalName] = val;
                 });
 
+                // ผสานรูปเดิมที่เคยบันทึกไว้ (กรณีแก้ไข) + รูปใหม่ที่เพิ่งอัปโหลด
+                const mergedPhotos = {};
+                if (this.isEditMode && this.selectedItem) {
+                    (listObj.questions || []).forEach(q => {
+                        if (q.photoField) {
+                            const oldPhoto = this.readField(this.selectedItem, q.photoField);
+                            if (oldPhoto && typeof oldPhoto === 'string' && oldPhoto.startsWith('http')) {
+                                mergedPhotos[q.photoField] = oldPhoto;
+                            }
+                        }
+                    });
+                    ['Photo_After1', 'Photo_After2'].forEach(pf => {
+                        const oldP = this.readField(this.selectedItem, pf);
+                        if (oldP && typeof oldP === 'string' && oldP.startsWith('http')) {
+                            mergedPhotos[pf] = oldP;
+                        }
+                    });
+                }
+                Object.keys(this.formPhotos).forEach(pk => {
+                    mergedPhotos[pk] = this.formPhotos[pk];
+                });
+
+                const existingRecordId = this.isEditMode && this.selectedItem
+                    ? (this.selectedItem.RecordID || this.selectedItem.ID || this.selectedItem.Id)
+                    : null;
+
+                const gsRequestBody = {
+                    action: this.isEditMode ? 'updateItem' : 'createItem',
+                    recordId: existingRecordId,
+                    itemId: existingRecordId,
+                    listId: listObj.listId,
+                    listName: listObj.listName,
+                    equipmentShortName: listObj.shortName || listObj.browseTitle,
+                    meta: {
+                        title: titleVal,
+                        department: deptVal,
+                        contractor: contractorVal,
+                        inspectionDate: dateIso,
+                        inspectorName: inspectorVal,
+                        overallResult: resultVal,
+                        remark: remarkVal,
+                        completedDate: completedIso
+                    },
+                    questions: (listObj.questions || []).map(q => ({ internalName: q.internalName, title: q.title })),
+                    answers: answersObj,
+                    photos: mergedPhotos,
+                    payload
+                };
+
                 let savedRemotely = false;
+                let remoteSourceLabel = '';
+                let returnedItem = null;
+
                 try {
-                    if (window.location.hostname.toLowerCase().includes('sharepoint.com')) {
+                    if (this.hasGoogleSheetsConfigured()) {
+                        const gsRes = await this.callGoogleSheetsApi('POST', null, gsRequestBody);
+                        if (gsRes && gsRes.ok) {
+                            savedRemotely = true;
+                            remoteSourceLabel = 'Google Sheets + Drive';
+                            returnedItem = gsRes.item || null;
+                            if (gsRes.sheetUrl) {
+                                this.googleSheetFileUrl = gsRes.sheetUrl;
+                                localStorage.setItem('ksp_google_sheet_file_url', gsRes.sheetUrl);
+                            }
+                        } else {
+                            this.enqueueOfflineAction(gsRequestBody);
+                        }
+                    } else if (window.location.hostname.toLowerCase().includes('sharepoint.com')) {
                         const digRes = await fetch(`${this.config.siteUrl}/_api/contextinfo`, {
                             method: 'POST',
                             headers: { 'Accept': 'application/json;odata=nometadata' },
@@ -1930,7 +2310,10 @@
                                 headers['X-HTTP-Method'] = 'MERGE';
                             }
                             const spRes = await fetch(url, { method: 'POST', headers, credentials: 'include', body: JSON.stringify(payload) });
-                            if (spRes.ok) savedRemotely = true;
+                            if (spRes.ok) {
+                                savedRemotely = true;
+                                remoteSourceLabel = 'SharePoint Online';
+                            }
                         }
                     } else if (this.webhookUrl) {
                         const res = await fetch(this.webhookUrl, {
@@ -1940,50 +2323,70 @@
                                 action: this.isEditMode ? 'updateItem' : 'createItem',
                                 siteUrl: this.config.siteUrl,
                                 listId: listObj.listId,
-                                itemId: this.selectedItem ? (this.selectedItem.ID || this.selectedItem.Id) : null,
+                                itemId: existingRecordId,
                                 payload
                             })
                         });
-                        if (res.ok) savedRemotely = true;
+                        if (res.ok) {
+                            savedRemotely = true;
+                            remoteSourceLabel = 'SharePoint Webhook';
+                        }
                     } else {
                         const headers = { 'Content-Type': 'application/json' };
                         if (this.accessToken) headers['Authorization'] = `Bearer ${this.accessToken}`;
                         const apiRes = await fetch('/api/sharepoint', {
                             method: 'POST',
                             headers,
-                            body: JSON.stringify({
-                                action: this.isEditMode ? 'updateItem' : 'createItem',
-                                listId: listObj.listId,
-                                itemId: this.selectedItem ? (this.selectedItem.ID || this.selectedItem.Id) : null,
-                                payload
-                            })
+                            body: JSON.stringify(gsRequestBody)
                         });
-                        if (apiRes.ok) savedRemotely = true;
+                        if (apiRes.ok) {
+                            savedRemotely = true;
+                            remoteSourceLabel = 'Cloud API';
+                        }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    if (this.hasGoogleSheetsConfigured()) {
+                        this.enqueueOfflineAction(gsRequestBody);
+                    }
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                    }
+                }
 
                 const localKey = this.getLocalItemsKey(listObj.listId);
                 const localItems = JSON.parse(localStorage.getItem(localKey) || '[]');
-                const newRecord = {
-                    ID: this.isEditMode && this.selectedItem ? (this.selectedItem.ID || this.selectedItem.Id) : Date.now(),
+                const newRecord = returnedItem || {
+                    ID: existingRecordId || ('LOCAL-' + Date.now()),
+                    RecordID: existingRecordId || ('LOCAL-' + Date.now()),
                     Created: new Date().toISOString(),
                     ...payload
                 };
-                Object.keys(this.formPhotos).forEach(pk => {
-                    newRecord[this.ODataKey(pk)] = this.formPhotos[pk];
-                });
+                if (!returnedItem) {
+                    Object.keys(mergedPhotos).forEach(pk => {
+                        newRecord[this.ODataKey(pk)] = mergedPhotos[pk];
+                    });
+                }
 
                 if (this.isEditMode && this.selectedItem) {
-                    const idx = localItems.findIndex(x => (x.ID || x.Id) == newRecord.ID);
+                    const idx = localItems.findIndex(x => String(x.RecordID || x.ID || x.Id) === String(newRecord.RecordID || newRecord.ID || newRecord.Id));
                     if (idx >= 0) localItems[idx] = newRecord;
                     else localItems.unshift(newRecord);
                 } else {
                     localItems.unshift(newRecord);
-                    listObj.itemCount = (Number(listObj.itemCount) || 0) + 1;
+                    listObj.itemCount = this.sheetConnected ? localItems.length : ((Number(listObj.itemCount) || 0) + 1);
                 }
                 localStorage.setItem(localKey, JSON.stringify(localItems));
 
-                this.toast(savedRemotely ? 'บันทึกลง SharePoint Online สำเร็จ!' : 'บันทึกผลการตรวจเรียบร้อยแล้ว', 'success');
+                if (savedRemotely) {
+                    this.toast(`บันทึกลง ${remoteSourceLabel} สำเร็จแล้ว!`, 'success');
+                } else if (this.hasGoogleSheetsConfigured()) {
+                    this.toast('เน็ตขัดข้อง — พักข้อมูลลงคิว Offline ไว้แล้ว จะซิงค์ขึ้น Google Sheet อัตโนมัติ', 'warning');
+                } else {
+                    this.toast('บันทึกในเครื่องแล้ว (ตั้งค่า Google Sheets URL เพื่อเก็บข้อมูลออนไลน์ทุกเครื่อง)', 'warning');
+                }
+
                 this.renderDashboard();
                 this.renderHomeGrid();
                 this.populateReportEquipmentSelect();
@@ -2019,7 +2422,7 @@
                 const listObj = this.currentList;
                 const mf = listObj.metaFields || {};
                 const allItems = this.currentItems.length > 0 ? this.currentItems : this.getAllItemsForListSync(listObj);
-                const item = allItems.find(x => (x.ID || x.Id) == itemId) || allItems[0];
+                const item = allItems.find(x => String(x.RecordID || x.ID || x.Id) === String(itemId)) || allItems[0];
                 if (!item) return;
                 this.selectedItem = item;
 
@@ -2111,14 +2514,36 @@
                 if (!this.selectedItem) return;
                 if (!confirm(`ต้องการลบรายการ "${this.selectedItem.Title || ''}" ใช่หรือไม่?`)) return;
 
-                const itemId = this.selectedItem.ID || this.selectedItem.Id;
+                const itemId = String(this.selectedItem.RecordID || this.selectedItem.ID || this.selectedItem.Id);
+                let deletedRemotely = false;
+
+                if (this.hasGoogleSheetsConfigured()) {
+                    try {
+                        const gsRes = await this.callGoogleSheetsApi('POST', null, {
+                            action: 'deleteItem',
+                            recordId: itemId,
+                            itemId: itemId,
+                            listId: this.currentList.listId,
+                            listName: this.currentList.listName,
+                            equipmentShortName: this.currentList.shortName || this.currentList.browseTitle
+                        });
+                        if (gsRes && gsRes.ok) deletedRemotely = true;
+                    } catch (e) {}
+                }
+
                 const localKey = this.getLocalItemsKey(this.currentList.listId);
-                const localItems = JSON.parse(localStorage.getItem(localKey) || '[]').filter(x => (x.ID || x.Id) != itemId);
+                const localItems = JSON.parse(localStorage.getItem(localKey) || '[]')
+                    .filter(x => String(x.RecordID || x.ID || x.Id) !== itemId);
                 localStorage.setItem(localKey, JSON.stringify(localItems));
 
-                this.currentItems = this.currentItems.filter(x => (x.ID || x.Id) != itemId);
-                this.toast('ลบรายการเรียบร้อยแล้ว', 'info');
+                this.currentItems = this.currentItems.filter(x => String(x.RecordID || x.ID || x.Id) !== itemId);
+                if (this.sheetConnected) {
+                    this.currentList.itemCount = this.currentItems.length;
+                }
+                this.toast(deletedRemotely ? 'ลบรายการออกจาก Google Sheet เรียบร้อยแล้ว' : 'ลบรายการเรียบร้อยแล้ว', 'info');
+                this.populateReportEquipmentSelect();
                 this.renderDashboard();
+                this.renderHomeGrid();
                 this.renderBrowseGallery();
                 this.switchTab('reports');
             },
@@ -2200,17 +2625,77 @@
                     const res = await fetch('/api/sharepoint?action=status');
                     if (res.ok) {
                         const data = await res.json();
+                        if (data.hasGoogleSheets || data.configuredMode === 'GOOGLE_SHEETS') {
+                            this.serverHasGoogleSheets = true;
+                            if (txt) txt.textContent = 'Google Sheets (Vercel API)';
+                            if (modeText) modeText.textContent = 'Google Sheets (ตั้งค่าผ่าน Vercel Env แล้ว)';
+                            return;
+                        }
                         if (data.configuredMode === 'POWER_AUTOMATE_WEBHOOK' || data.configuredMode === 'AZURE_APP_ONLY') {
                             if (txt) txt.textContent = 'SharePoint API Connected';
                             if (modeText) modeText.textContent = data.configuredMode;
+                            return;
                         }
                     }
                 } catch (e) {}
+
+                if (this.googleSheetsUrl) {
+                    if (txt) txt.textContent = this.googleSheetName ? `Google Sheets: ${this.googleSheetName}` : 'Google Sheets (เชื่อมต่อแล้ว)';
+                    if (modeText) modeText.textContent = 'Google Sheets Web App URL พร้อมใช้งาน';
+                } else {
+                    if (txt) txt.textContent = 'โหมดในเครื่อง (รอเชื่อม Google Sheet)';
+                    if (modeText) modeText.textContent = 'ยังไม่ได้เชื่อม Google Sheets (เก็บในเบราว์เซอร์ชั่วคราว)';
+                }
+            },
+
+            async testGoogleSheetsConnection() {
+                const urlInput = document.getElementById('googleSheetUrlInput')?.value.trim();
+                if (!urlInput) {
+                    this.toast('กรุณาวาง Google Apps Script Web App URL (.../exec)', 'warning');
+                    return;
+                }
+                try {
+                    const testUrl = new URL(urlInput);
+                    testUrl.searchParams.set('action', 'PING');
+                    const res = await fetch(testUrl.toString(), { method: 'GET', redirect: 'follow' });
+                    const data = JSON.parse(await res.text());
+                    if (data && data.ok) {
+                        this.toast(data.message || `เชื่อมต่อ Google Sheet (${data.sheetName}) สำเร็จ!`, 'success');
+                        const modeText = document.getElementById('modalConnModeText');
+                        if (modeText) modeText.textContent = `ทดสอบผ่าน: ${data.sheetName} (${data.totalRecords || 0} รายการ)`;
+                    } else {
+                        this.toast('เชื่อมต่อไม่สำเร็จ: ' + (data.error || 'รูปแบบคำตอบไม่ถูกต้อง'), 'error');
+                    }
+                } catch (err) {
+                    this.toast('ไม่สามารถเชื่อมต่อ URL นี้ได้ ตรวจสอบว่า Deploy เป็น "Anyone" แล้ว', 'error');
+                }
+            },
+
+            async saveGoogleSheetsUrl() {
+                const urlInput = document.getElementById('googleSheetUrlInput')?.value.trim() || '';
+                this.googleSheetsUrl = urlInput;
+                if (urlInput) {
+                    localStorage.setItem('ksp_google_sheets_url', urlInput);
+                    const ok = await this.syncAllFromGoogleSheets(true);
+                    if (ok) {
+                        await this.syncOfflineQueueNow(true);
+                        this.closeAuthModal();
+                    }
+                } else {
+                    localStorage.removeItem('ksp_google_sheets_url');
+                    this.sheetConnected = false;
+                    await this.checkConnectionStatus();
+                    this.toast('ล้างค่า Google Sheets URL แล้ว (กลับสู่โหมดในเครื่อง)', 'info');
+                }
             },
 
             async refreshCurrentList() {
-                await this.loadItemsForCurrentList(true);
-                this.toast('ซิงค์ข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+                if (this.hasGoogleSheetsConfigured()) {
+                    await this.syncAllFromGoogleSheets(true);
+                } else {
+                    await this.loadItemsForCurrentList(true);
+                    this.toast('ซิงค์ข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+                }
             },
 
             toggleSortOrder() {
