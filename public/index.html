@@ -80,11 +80,11 @@
         /* Mobile Frame vs Responsive Desktop WebApp */
         .app-shell {
             display: flex;
-            min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
         }
 
-        /* Phone Preview Frame Mode */
+        /* Phone Preview Frame Mode (Desktop Only) */
         body.mode-phone-preview {
             background: linear-gradient(135deg, #d7ebe8 0%, #e7ecf2 50%, #dceefb 100%);
         }
@@ -107,24 +107,35 @@
             display: flex;
             flex-direction: column;
             position: relative;
+            padding-bottom: 0 !important;
         }
         body.mode-phone-preview .bottom-nav-bar {
             display: flex !important;
-            position: sticky;
+            position: sticky !important;
             bottom: 0;
+            left: auto;
+            right: auto;
         }
         body.mode-phone-preview .phone-status-bar {
             display: flex !important;
         }
 
-        /* Full Responsive WebApp Mode (Default on Desktop, Seamless on Mobile) */
+        /* Full Responsive WebApp Mode (Default on Desktop & Native Full-Height on Real Mobile) */
         body.mode-webapp .main-viewport {
             flex: 1;
             display: flex;
             flex-direction: column;
             min-width: 0;
+            min-height: 100dvh;
             background: #f6f9fb;
-            padding-bottom: 90px;
+            padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+        }
+        body.mode-webapp .bottom-nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
         }
         @media (min-width: 1024px) {
             body.mode-webapp .main-viewport {
@@ -132,6 +143,29 @@
             }
             body.mode-webapp .bottom-nav-bar {
                 display: none !important;
+            }
+        }
+        @media (max-width: 1023px) {
+            /* บนหน้าจอมือถือจริง บังคับแสดงแบบเต็มจอเสมอ ไม่ให้เกิดช่องขาวด้านล่างหรือกรอบจำลองซ้อน */
+            body.mode-phone-preview .app-shell {
+                padding: 0 !important;
+            }
+            body.mode-phone-preview .main-viewport {
+                max-width: 100% !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                min-height: 100dvh !important;
+                padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            body.mode-phone-preview .phone-status-bar {
+                display: none !important;
+            }
+            body.mode-phone-preview .bottom-nav-bar {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
             }
         }
         body.mode-webapp .phone-status-bar {
@@ -193,30 +227,30 @@
 <body class="mode-webapp">
 
     <!-- ==================== FLOATING TOP BAR FOR VIEW SWITCHER & CONNECTION ==================== -->
-    <div class="w-full bg-white/85 backdrop-blur-md border-b border-slate-200/70 px-4 py-2 flex items-center justify-between text-xs sticky top-0 z-50">
-        <div class="flex items-center gap-2.5">
-            <div onclick="app.switchTab('dashboard')" class="flex items-center gap-2 cursor-pointer">
+    <div class="w-full bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-xs sticky top-0 z-50">
+        <div class="flex items-center gap-2 min-w-0">
+            <div onclick="app.switchTab('dashboard')" class="flex items-center gap-1.5 cursor-pointer shrink-0">
                 <div class="w-7 h-7 rounded-xl soft-pill-mint flex items-center justify-center text-white text-xs shadow-sm">
                     <i class="fa-solid fa-leaf"></i>
                 </div>
-                <span class="font-bold text-slate-800 text-sm tracking-tight">Safety <span class="text-[#2cb687]">Focus</span></span>
+                <span class="font-bold text-slate-800 text-sm tracking-tight whitespace-nowrap">Safety <span class="text-[#2cb687]">Focus</span></span>
             </div>
-            <span id="connStatusPill" onclick="app.openAuthModal()" class="cursor-pointer px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e6f9f2] text-[#1fa97c] border border-[#38c998]/30 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#2cb687] animate-pulse"></span>
-                <span id="connStatusText">Google Sheets / Local</span>
+            <span id="connStatusPill" onclick="app.openAuthModal()" class="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#e6f9f2] text-[#1fa97c] border border-[#38c998]/30 flex items-center gap-1.5 min-w-0 max-w-[165px] sm:max-w-xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#2cb687] animate-pulse shrink-0"></span>
+                <span id="connStatusText" class="truncate">Google Sheets</span>
             </span>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- View Mode Switcher: Mobile Mockup Frame vs Full WebApp -->
-            <div class="bg-slate-100 p-0.5 rounded-xl flex items-center text-[11px] font-semibold">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- View Mode Switcher: Desktop Only (Hidden on Real Mobile) -->
+            <div class="hidden lg:flex bg-slate-100 p-0.5 rounded-xl items-center text-[11px] font-semibold">
                 <button id="btnViewWebapp" onclick="app.setViewportMode('webapp')" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 shadow-sm transition flex items-center gap-1.5">
                     <i class="fa-solid fa-desktop text-[#2cb687]"></i>
-                    <span class="hidden sm:inline">WebApp เต็มจอ</span>
+                    <span>WebApp เต็มจอ</span>
                 </button>
                 <button id="btnViewPhone" onclick="app.setViewportMode('phone')" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-mobile-screen-button text-[#ff9f59]"></i>
-                    <span class="hidden sm:inline">มือถือ (Mobile UI)</span>
+                    <span>มือถือ (Mobile UI)</span>
                 </button>
             </div>
 
@@ -225,7 +259,7 @@
                 <span id="offlineQueueText">รอซิงค์ 0</span>
             </button>
 
-            <button onclick="app.openAuthModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition flex items-center gap-1.5 shadow-sm">
+            <button onclick="app.openAuthModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition flex items-center gap-1.5 shadow-sm">
                 <i class="fa-solid fa-table text-emerald-400"></i>
                 <span id="authBtnLabel" class="hidden sm:inline">เชื่อมต่อฐานข้อมูล</span>
             </button>
@@ -327,7 +361,7 @@
             </div>
 
             <!-- Content Container -->
-            <div class="flex-1 px-4 sm:px-6 lg:px-8 pt-4 pb-8 max-w-7xl w-full mx-auto space-y-6">
+            <div class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 pb-6 max-w-7xl w-full mx-auto space-y-5">
 
                 <!-- ======================================================================= -->
                 <!-- TAB 1: DASHBOARD (Inspired by Screen 1 "Family Budget" Soft Pastel UI) -->
@@ -467,14 +501,11 @@
                                 </div>
                             </div>
 
-                            <!-- Quick Access 12 Main Equipment Pills -->
+                            <!-- Quick Access All 26 Equipment Pills -->
                             <div class="soft-card p-5 sm:p-6 space-y-3.5">
                                 <div class="flex items-center justify-between">
-                                    <h3 class="text-sm font-bold text-slate-800">ตรวจด่วน 12 อุปกรณ์หลัก</h3>
-                                    <div class="flex gap-1">
-                                        <button onclick="app.setHomeMode('PRIMARY12')" id="homeTab12" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e6f9f2] text-[#1fa97c]">12 หลัก</button>
-                                        <button onclick="app.setHomeMode('ALL25')" id="homeTab25" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">ครบ 26</button>
-                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-800">ตรวจด่วนอุปกรณ์ทั้งหมด</h3>
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e6f9f2] text-[#1fa97c]">ครบ 26</span>
                                 </div>
                                 <div id="homeEquipmentGrid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2.5">
                                     <!-- Populated by JS -->
@@ -616,14 +647,11 @@
                         </button>
                     </div>
 
-                    <!-- Pill Switcher: Expense/Income style -> 12 อุปกรณ์หลัก vs ทั้งหมด 25 รายการ -->
+                    <!-- Header Badge: Showing All 26 Categories -->
                     <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 flex items-center max-w-md mx-auto">
-                        <button id="catTabPrimary" onclick="app.setCategoryFilter('PRIMARY12')" class="flex-1 py-2.5 rounded-xl text-xs font-bold soft-pill-peach transition">
-                            12 อุปกรณ์หลัก (Power Apps)
-                        </button>
-                        <button id="catTabAll" onclick="app.setCategoryFilter('ALL25')" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition">
-                            ทั้งหมด 26 หมวดในระบบ
-                        </button>
+                        <div class="flex-1 py-2.5 rounded-xl text-xs font-bold soft-pill-peach text-center">
+                            ครบทั้งหมด 26 หมวดอุปกรณ์ในระบบ
+                        </div>
                     </div>
 
                     <!-- Accordion Cards List (Matches Screen 3: Peach Food & Dining, Sky Transportation, Lavender Education, Butter Utilities, Rose Entertainment) -->
@@ -724,7 +752,7 @@
                                 </div>
 
                                 <!-- Recent Inspection Cards Container -->
-                                <div id="browseGalleryContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                                <div id="browseGalleryContainer" class="space-y-2.5 lg:max-h-[540px] lg:overflow-y-auto pr-0.5">
                                     <!-- Populated by JS -->
                                 </div>
                             </div>
@@ -785,30 +813,30 @@
             </div>
 
             <!-- ==================== BOTTOM NAVIGATION BAR (Mobile & Phone Frame Mode) ==================== -->
-            <nav class="bottom-nav-bar fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-3 py-2 flex items-center justify-around z-40 shadow-[0_-8px_25px_-6px_rgba(15,23,42,0.08)]">
-                <button onclick="app.switchTab('dashboard')" id="bnav-dashboard" class="bnav-item active flex flex-col items-center gap-0.5 py-1 px-3">
+            <nav class="bottom-nav-bar fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 pt-2 pb-2 flex items-center justify-around z-40 shadow-[0_-8px_25px_-6px_rgba(15,23,42,0.08)]">
+                <button onclick="app.switchTab('dashboard')" id="bnav-dashboard" class="bnav-item active flex flex-col items-center gap-0.5 py-1 px-2.5">
                     <i class="fa-solid fa-house-chimney text-base"></i>
                     <span class="text-[10px]">หน้าหลัก</span>
                 </button>
 
-                <button onclick="app.switchTab('categories')" id="bnav-categories" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-3">
+                <button onclick="app.switchTab('categories')" id="bnav-categories" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-2.5">
                     <i class="fa-solid fa-layer-group text-base"></i>
                     <span class="text-[10px]">หมวดอุปกรณ์</span>
                 </button>
 
-                <!-- Center Floating Mint Plus Button (Matches Screen 1 & 4 floating + action button) -->
+                <!-- Center Floating Mint Plus Button -->
                 <div class="-mt-7">
                     <button onclick="app.startQuickInspect()" class="w-14 h-14 rounded-full soft-pill-mint flex items-center justify-center text-white text-xl shadow-lg border-4 border-white transform active:scale-95 transition">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
 
-                <button onclick="app.switchTab('reports')" id="bnav-reports" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-3">
+                <button onclick="app.switchTab('reports')" id="bnav-reports" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-2.5">
                     <i class="fa-solid fa-chart-simple text-base"></i>
                     <span class="text-[10px]">รายงาน</span>
                 </button>
 
-                <button onclick="app.switchTab('manuals')" id="bnav-manuals" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-3">
+                <button onclick="app.switchTab('manuals')" id="bnav-manuals" class="bnav-item flex flex-col items-center gap-0.5 py-1 px-2.5">
                     <i class="fa-solid fa-book-open text-base"></i>
                     <span class="text-[10px]">คู่มือ</span>
                 </button>
@@ -974,8 +1002,8 @@
 
         const app = {
             config: APP_CONFIG,
-            homeMode: 'PRIMARY12',
-            categoryFilter: 'PRIMARY12',
+            homeMode: 'ALL',
+            categoryFilter: 'ALL',
             activeGroupFilter: 'ALL',
             reportStatusFilter: 'ALL',
             currentTab: 'dashboard',
@@ -1514,9 +1542,7 @@
                 const grid = document.getElementById('homeEquipmentGrid');
                 if (!grid) return;
 
-                const lists = this.homeMode === 'PRIMARY12'
-                    ? this.config.equipmentLists.filter(l => l.isPrimary12)
-                    : this.config.equipmentLists;
+                const lists = this.config.equipmentLists;
 
                 grid.innerHTML = lists.map((l, idx) => {
                     const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
@@ -1559,9 +1585,7 @@
                 const container = document.getElementById('categoriesAccordionList');
                 if (!container) return;
 
-                const lists = this.categoryFilter === 'PRIMARY12'
-                    ? this.config.equipmentLists.filter(l => l.isPrimary12)
-                    : this.config.equipmentLists;
+                const lists = this.config.equipmentLists;
 
                 container.innerHTML = lists.map((l, idx) => {
                     const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
