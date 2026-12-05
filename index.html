@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>KSP Safety Focus | ระบบตรวจอุปกรณ์และประเมินความเสี่ยง</title>
+    <title>KSP Risk Focus | ระบบตรวจอุปกรณ์และประเมินความเสี่ยง</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -233,7 +233,7 @@
                 <div class="w-7 h-7 rounded-xl soft-pill-mint flex items-center justify-center text-white text-xs shadow-sm">
                     <i class="fa-solid fa-leaf"></i>
                 </div>
-                <span class="font-bold text-slate-800 text-sm tracking-tight whitespace-nowrap">Safety <span class="text-[#2cb687]">Focus</span></span>
+                <span class="font-bold text-slate-800 text-sm tracking-tight whitespace-nowrap">Risk <span class="text-[#2cb687]">Focus</span></span>
             </div>
             <span id="connStatusPill" onclick="app.openAuthModal()" class="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#e6f9f2] text-[#1fa97c] border border-[#38c998]/30 flex items-center gap-1.5 min-w-0 max-w-[165px] sm:max-w-xs">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#2cb687] animate-pulse shrink-0"></span>
@@ -279,7 +279,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <h2 class="font-bold text-slate-800 text-base leading-tight">Safety Focus</h2>
+                            <h2 class="font-bold text-slate-800 text-base leading-tight">Risk Focus</h2>
                             <i class="fa-solid fa-leaf text-[#38c998] text-xs"></i>
                         </div>
                         <p class="text-[11px] text-slate-500 truncate mt-0.5">Kaset Phol Sugar • Safety Section</p>
@@ -374,7 +374,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h1 class="text-2xl sm:text-3xl font-extrabold text-[#2cb687] tracking-tight leading-none">
-                                        Safety<br class="sm:hidden" /> <span class="text-slate-800">Focus</span>
+                                        Risk<br class="sm:hidden" /> <span class="text-slate-800">Focus</span>
                                     </h1>
                                     <span class="w-8 h-8 rounded-2xl bg-[#e6f9f2] text-[#2cb687] flex items-center justify-center text-base shadow-sm">
                                         <i class="fa-solid fa-leaf"></i>
