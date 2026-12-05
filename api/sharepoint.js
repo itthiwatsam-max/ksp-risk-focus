@@ -11,6 +11,7 @@
 
 const SITE_URL = process.env.SHAREPOINT_SITE_URL || 'https://kpsugar.sharepoint.com/sites/SafetySection';
 const TENANT_ID = process.env.AZURE_TENANT_ID || '347ca76b-9b40-4ac0-a875-96431e138901';
+const DEFAULT_GOOGLE_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz8_USD8_WKBK5vEYE5o2Q-3ScHDqCgxBqcnuTLYnTMfAm7z6Y3NP7sw64ZQDPCAsNw/exec';
 
 let cachedAppToken = null;
 let cachedTokenExpiry = 0;
@@ -94,7 +95,7 @@ module.exports = async function handler(req, res) {
         const action = req.query.action || req.body?.action || 'status';
         const listId = req.query.listId || req.body?.listId;
         const itemId = req.query.itemId || req.body?.itemId;
-        const gsUrl = process.env.GOOGLE_SHEETS_WEBAPP_URL || '';
+        const gsUrl = process.env.GOOGLE_SHEETS_WEBAPP_URL || DEFAULT_GOOGLE_SHEETS_WEBAPP_URL;
 
         // 1. Check connection configuration status
         if (action === 'status') {
