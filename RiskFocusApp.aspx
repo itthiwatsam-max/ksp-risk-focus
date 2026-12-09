@@ -462,7 +462,7 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <h3 class="text-sm font-bold text-slate-800">สัดส่วนการตรวจแยกตามหมวดอุปกรณ์</h3>
-                                        <p class="text-[11px] text-slate-400">คลิกที่หมวดเพื่อดูรายการตรวจหรือเพิ่มข้อมูลใหม่</p>
+                                        <p class="text-[11px] text-slate-400">รวมทั้งหมด • <span class="text-emerald-600 font-bold">ผ่าน (เขียว)</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน (แดง)</span></p>
                                     </div>
                                     <button onclick="app.switchTab('categories')" class="text-xs font-bold text-[#2cb687] hover:underline">
                                         ดูทั้งหมด 26 หมวด <i class="fa-solid fa-chevron-right text-[10px]"></i>
@@ -691,39 +691,65 @@
                     <!-- Summary Card with Circular Ring Gauge (Matches Screen 4 "Monthly budget / 92.5% used") -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div class="lg:col-span-5 space-y-5">
-                            <!-- Ring Progress Card -->
+                            <!-- Ring Progress Card (Green = Pass, Red = Fail) -->
                             <div class="soft-card p-5 sm:p-6 flex items-center justify-between gap-4">
-                                <div class="space-y-1.5">
+                                <div class="space-y-1.5 min-w-0">
                                     <span class="text-xs text-slate-400 font-semibold block">รายการตรวจในหมวดนี้</span>
-                                    <div class="text-2xl font-extrabold text-slate-800" id="repTotalText">Total: 19 รายการ</div>
-                                    <div class="text-xs font-bold text-[#2cb687]" id="repSafeText">ผ่านเกณฑ์ (Safe): 18</div>
-                                    <div class="text-xs font-bold text-[#ff9f59]" id="repUnsafeText">พบความเสี่ยง: 1</div>
+                                    <div class="text-2xl font-extrabold text-slate-800" id="repTotalText">ทั้งหมด: 0 รายการ</div>
+                                    <div class="flex flex-col gap-1 pt-0.5">
+                                        <div class="text-xs font-bold text-emerald-600 flex items-center gap-1.5" id="repSafeText">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                                            <span>ผ่าน (Safe): 0 รายการ (0%)</span>
+                                        </div>
+                                        <div class="text-xs font-bold text-rose-600 flex items-center gap-1.5" id="repUnsafeText">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block shrink-0"></span>
+                                            <span>ไม่ผ่าน (พบเสี่ยง): 0 รายการ (0%)</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <!-- Circular SVG Ring Gauge -->
-                                <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                                <!-- Dual-Color Circular SVG Ring Gauge (Green = Pass, Red = Fail) -->
+                                <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
                                     <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                                        <circle cx="50" cy="50" r="40" fill="none" stroke="#fff2e6" stroke-width="11" />
-                                        <circle id="repGaugeCircle" cx="50" cy="50" r="40" fill="none" stroke="#ff9f59" stroke-width="11" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="20" />
+                                        <!-- Base track (light gray when empty) -->
+                                        <circle cx="50" cy="50" r="40" fill="none" stroke="#f1f5f9" stroke-width="11" />
+                                        <!-- Red ring segment for Fail (background behind green arc when total > 0) -->
+                                        <circle id="repGaugeFailCircle" cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="11" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                        <!-- Green ring segment for Pass -->
+                                        <circle id="repGaugeCircle" cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="11" stroke-linecap="butt" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
                                     </svg>
-                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                        <span id="repGaugePercent" class="text-sm font-extrabold text-[#ff9f59]">95%</span>
-                                        <span class="text-[9px] text-slate-400 font-bold">Safe</span>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
+                                        <span id="repGaugePercent" class="text-sm font-extrabold text-emerald-600">0%</span>
+                                        <span class="text-[9px] text-emerald-600 font-bold">ผ่าน</span>
+                                        <span id="repGaugeFailPercent" class="text-[9px] text-rose-500 font-bold mt-0.5">ไม่ผ่าน 0%</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Time / Status Filter Pills (Matches "Today | This Week | This Month | Custom") -->
+                            <!-- Time / Status Filter Pills -->
                             <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-4 gap-1 text-center text-xs font-bold">
                                 <button onclick="app.setReportFilter('ALL')" id="repFilter_ALL" class="py-2 rounded-xl bg-[#e6f9f2] text-[#1fa97c] transition">ทั้งหมด</button>
                                 <button onclick="app.setReportFilter('SAFE')" id="repFilter_SAFE" class="py-2 rounded-xl text-slate-500 hover:text-slate-800 transition">ผ่าน (Safe)</button>
-                                <button onclick="app.setReportFilter('UNSAFE')" id="repFilter_UNSAFE" class="py-2 rounded-xl text-slate-500 hover:text-slate-800 transition">พบเสี่ยง</button>
+                                <button onclick="app.setReportFilter('UNSAFE')" id="repFilter_UNSAFE" class="py-2 rounded-xl text-slate-500 hover:text-slate-800 transition">ไม่ผ่าน</button>
                                 <button onclick="app.openManualForCurrentList()" class="py-2 rounded-xl text-[#9b7ede] hover:bg-purple-50 transition">คู่มือ</button>
                             </div>
 
-                            <!-- Horizontal Bars By Department (Matches "Spending by Category" horizontal rounded bars) -->
+                            <!-- Stacked Pass/Fail Horizontal Bar Chart By Department -->
                             <div class="soft-card p-5 space-y-3.5">
-                                <h3 class="text-sm font-bold text-slate-800">สัดส่วนการตรวจแยกตามแผนก</h3>
-                                <div id="repDeptBars" class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-800">สัดส่วนการตรวจแยกตามแผนก</h3>
+                                        <p id="repDeptSummarySub" class="text-[11px] text-slate-400">แสดงจำนวนทั้งหมด • แยกสีผ่าน / ไม่ผ่าน</p>
+                                    </div>
+                                    <div class="flex items-center gap-2.5 text-[11px] font-bold">
+                                        <span class="flex items-center gap-1 text-emerald-600">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>ผ่าน
+                                        </span>
+                                        <span class="flex items-center gap-1 text-rose-600">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>ไม่ผ่าน
+                                        </span>
+                                    </div>
+                                </div>
+                                <div id="repDeptBars" class="space-y-3">
                                     <!-- Populated by JS -->
                                 </div>
                             </div>
@@ -1438,28 +1464,35 @@
                 const sideBadge = document.getElementById('sideTotalBadge');
                 if (sideBadge) sideBadge.textContent = totalCount.toLocaleString();
 
-                // Render Breakdown Pastel Progress Cards (Top 6 categories)
-                const maxCount = Math.max(1, ...listStats.map(s => s.count));
+                // Render Breakdown Cards with Total + Pass (Green) / Fail (Red) Stacked Bar
                 const breakdownEl = document.getElementById('dashBreakdownList');
                 if (breakdownEl) {
-                    breakdownEl.innerHTML = listStats.slice(0, 6).map(st => {
-                        const pct = Math.min(100, Math.round((st.count / Math.max(1, totalCount)) * 100));
-                        const barWidth = Math.max(12, Math.round((st.count / maxCount) * 100));
+                    const activeStats = listStats.filter(s => s.count > 0);
+                    const shownStats = activeStats.length > 0 ? activeStats : listStats.slice(0, 6);
+                    breakdownEl.innerHTML = shownStats.map(st => {
+                        const safeN = Math.max(0, st.count - st.unsafe);
+                        const failN = st.unsafe;
+                        const safeBarPct = st.count > 0 ? Math.round((safeN / st.count) * 100) : 0;
+                        const failBarPct = st.count > 0 ? Math.max(0, 100 - safeBarPct) : 0;
                         return `
                         <div onclick="app.openEquipmentModule('${st.list.listName.replace(/'/g, "\\'")}')"
-                             class="p-3.5 rounded-2xl cursor-pointer transition hover:scale-[1.01] flex items-center gap-3.5"
-                             style="background-color: ${st.theme.bg}; border: 1px solid ${st.theme.border};">
+                             class="p-3.5 rounded-2xl cursor-pointer transition hover:scale-[1.01] flex items-center gap-3.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/70">
                             <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 shadow-sm"
                                  style="background-color: ${st.theme.iconBg}; color: ${st.theme.text};">
                                 <i class="fa-solid ${st.list.icon || 'fa-screwdriver-wrench'}"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
                                     <span class="font-bold text-slate-800 truncate">${st.list.shortName || st.list.browseTitle}</span>
-                                    <span class="font-extrabold" style="color: ${st.theme.text};">${st.count} รายการ (${pct}%)</span>
+                                    <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                        <span class="text-slate-700">รวม ${st.count}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">ผ่าน ${safeN}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md ${failN > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400'}">ไม่ผ่าน ${failN}</span>
+                                    </div>
                                 </div>
-                                <div class="w-full h-2 bg-white/80 rounded-full mt-2 overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-500" style="width: ${barWidth}%; background-color: ${st.theme.bar};"></div>
+                                <div class="w-full h-2.5 bg-slate-200/80 rounded-full mt-2 overflow-hidden flex">
+                                    ${safeN > 0 ? `<div class="h-full bg-emerald-500 transition-all duration-500" style="width: ${safeBarPct}%;" title="ผ่าน ${safeN} รายการ"></div>` : ''}
+                                    ${failN > 0 ? `<div class="h-full bg-rose-500 transition-all duration-500" style="width: ${failBarPct}%;" title="ไม่ผ่าน ${failN} รายการ"></div>` : ''}
                                 </div>
                             </div>
                         </div>`;
@@ -1547,16 +1580,27 @@
                 grid.innerHTML = lists.map((l, idx) => {
                     const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
                     const svg = EQUIPMENT_SVGS[l.listName] || `<div class="w-full h-full flex items-center justify-center text-2xl" style="color:${theme.text}"><i class="fa-solid ${l.icon}"></i></div>`;
+                    const localItems = this.getAllItemsForListSync(l);
+                    const totalN = this.sheetConnected ? localItems.length : Math.max(Number(l.itemCount) || 0, localItems.length);
+                    let failN = 0;
+                    localItems.forEach(it => {
+                        if (this.isItemUnsafe(it, l)) failN++;
+                    });
+                    const safeN = Math.max(0, totalN - failN);
+
                     return `
                     <div onclick="app.openEquipmentModule('${l.listName.replace(/'/g, "\\'")}')"
                          class="cursor-pointer group rounded-2xl p-2 transition hover:-translate-y-0.5 flex flex-col items-center gap-1.5 border"
                          style="background-color: ${theme.bg}; border-color: ${theme.border};">
                         <div class="w-full aspect-[4/3] bg-white rounded-xl overflow-hidden p-1.5 relative flex items-center justify-center shadow-sm">
                             ${svg}
-                            <span class="absolute top-1 right-1 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold"
-                                  style="background-color: ${theme.bg}; color: ${theme.text};">${l.itemCount}</span>
+                            <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-800/85 text-white" title="ตรวจทั้งหมด">${totalN}</span>
                         </div>
                         <span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${l.shortName || l.btnLabel}</span>
+                        <div class="w-full flex items-center justify-center gap-1 text-[9px] font-extrabold">
+                            <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">ผ่าน ${safeN}</span>
+                            <span class="px-1.5 py-0.5 rounded-md ${failN > 0 ? 'bg-rose-100 text-rose-700' : 'bg-white/70 text-slate-400'}">ไม่ผ่าน ${failN}</span>
+                        </div>
                     </div>`;
                 }).join('');
             },
@@ -1591,22 +1635,41 @@
                     const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
                     const isOpen = !!this.expandedCategories[idx];
                     const questions = l.questions || [];
+                    const localItems = this.getAllItemsForListSync(l);
+                    const totalN = this.sheetConnected ? localItems.length : Math.max(Number(l.itemCount) || 0, localItems.length);
+                    let failN = 0;
+                    localItems.forEach(it => {
+                        if (this.isItemUnsafe(it, l)) failN++;
+                    });
+                    const safeN = Math.max(0, totalN - failN);
+                    const safeBarPct = totalN > 0 ? Math.round((safeN / totalN) * 100) : 0;
+                    const failBarPct = totalN > 0 ? Math.max(0, 100 - safeBarPct) : 0;
 
                     return `
                     <div class="rounded-3xl overflow-hidden transition shadow-sm" style="background-color: ${theme.bg}; border: 1.5px solid ${theme.border};">
                         <!-- Pastel Header Bar -->
                         <div onclick="app.toggleCategoryCollapse(${idx})" class="p-4 flex items-center justify-between cursor-pointer select-none">
-                            <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex items-center gap-3 min-w-0 flex-1 pr-2">
                                 <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0 shadow-sm"
                                      style="background-color: ${theme.iconBg}; color: ${theme.text};">
                                     <i class="fa-solid ${l.icon || 'fa-clipboard-check'}"></i>
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1.5">
                                         <h4 class="font-extrabold text-sm truncate" style="color: ${theme.text};">${l.browseTitle}</h4>
                                         <i class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'} text-[10px]" style="color: ${theme.text};"></i>
                                     </div>
-                                    <p class="text-[11px] text-slate-500">${questions.length} หัวข้อตรวจ • บันทึกแล้ว ${l.itemCount} รายการ</p>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] font-bold">
+                                        <span class="text-slate-600">ตรวจทั้งหมด ${totalN}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">ผ่าน ${safeN}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md ${failN > 0 ? 'bg-rose-100 text-rose-700' : 'bg-white/70 text-slate-400'}">ไม่ผ่าน ${failN}</span>
+                                        <span class="text-slate-400 font-medium">• ${questions.length} ข้อ</span>
+                                    </div>
+                                    ${totalN > 0 ? `
+                                    <div class="w-full h-1.5 bg-white/80 rounded-full mt-1.5 overflow-hidden flex max-w-[220px]">
+                                        ${safeN > 0 ? `<div class="h-full bg-emerald-500" style="width: ${safeBarPct}%;"></div>` : ''}
+                                        ${failN > 0 ? `<div class="h-full bg-rose-500" style="width: ${failBarPct}%;"></div>` : ''}
+                                    </div>` : ''}
                                 </div>
                             </div>
 
@@ -1766,49 +1829,88 @@
                 document.getElementById('reportHeaderTitle').textContent = listObj.browseTitle;
                 document.getElementById('reportHeaderSub').textContent = `ฐานข้อมูล SharePoint: ${listObj.listName} (${listObj.questions?.length || 0} ข้อตรวจ)`;
 
-                // Compute summary ring gauge & department breakdown bars
+                // Compute summary ring gauge & department breakdown bars (Green = Pass, Red = Fail)
                 const allItems = this.currentItems.length > 0 ? this.currentItems : this.getAllItemsForListSync(listObj);
-                const totalItems = Math.max(Number(listObj.itemCount) || 0, allItems.length);
+                const totalItems = this.sheetConnected ? allItems.length : Math.max(Number(listObj.itemCount) || 0, allItems.length);
                 let unsafeItemsCount = 0;
-                const deptCounts = {};
+                const deptStats = {};
 
                 allItems.forEach(it => {
-                    if (this.isItemUnsafe(it, listObj)) unsafeItemsCount++;
+                    const isUnsafe = this.isItemUnsafe(it, listObj);
+                    if (isUnsafe) unsafeItemsCount++;
                     const d = this.readField(it, mf.department) || 'ไม่ระบุแผนก';
-                    deptCounts[d] = (deptCounts[d] || 0) + 1;
+                    if (!deptStats[d]) deptStats[d] = { total: 0, safe: 0, fail: 0 };
+                    deptStats[d].total += 1;
+                    if (isUnsafe) deptStats[d].fail += 1;
+                    else deptStats[d].safe += 1;
                 });
 
                 const safeItemsCount = Math.max(0, totalItems - unsafeItemsCount);
-                const safePct = totalItems > 0 ? Math.round((safeItemsCount / totalItems) * 100) : 100;
+                const safePct = totalItems > 0 ? Math.round((safeItemsCount / totalItems) * 100) : 0;
+                const failPct = totalItems > 0 ? Math.max(0, 100 - safePct) : 0;
 
                 document.getElementById('repTotalText').textContent = `ทั้งหมด: ${totalItems} รายการ`;
-                document.getElementById('repSafeText').textContent = `ผ่านเกณฑ์ (Safe): ${safeItemsCount} รายการ`;
-                document.getElementById('repUnsafeText').textContent = `พบความเสี่ยง: ${unsafeItemsCount} รายการ`;
-                document.getElementById('repGaugePercent').textContent = `${safePct}%`;
-
-                const circle = document.getElementById('repGaugeCircle');
-                if (circle) {
-                    const circum = 251.2;
-                    circle.style.strokeDashoffset = String(circum - (circum * safePct) / 100);
-                    circle.setAttribute('stroke', unsafeItemsCount > 0 ? '#ff9f59' : '#38c998');
+                const safeEl = document.getElementById('repSafeText');
+                if (safeEl) {
+                    safeEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span><span>ผ่าน (Safe): ${safeItemsCount} รายการ (${safePct}%)</span>`;
+                }
+                const unsafeEl = document.getElementById('repUnsafeText');
+                if (unsafeEl) {
+                    unsafeEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block shrink-0"></span><span>ไม่ผ่าน (พบเสี่ยง): ${unsafeItemsCount} รายการ (${failPct}%)</span>`;
                 }
 
-                // Render Horizontal Rounded Department Bars (Like "Spending by Category" in Screen 4)
+                const pctEl = document.getElementById('repGaugePercent');
+                if (pctEl) pctEl.textContent = `${safePct}%`;
+                const failPctEl = document.getElementById('repGaugeFailPercent');
+                if (failPctEl) failPctEl.textContent = `ไม่ผ่าน ${failPct}%`;
+
+                const circum = 251.2;
+                const passCircle = document.getElementById('repGaugeCircle');
+                const failCircle = document.getElementById('repGaugeFailCircle');
+                if (passCircle && failCircle) {
+                    if (totalItems === 0) {
+                        passCircle.style.strokeDashoffset = String(circum);
+                        failCircle.style.strokeDashoffset = String(circum);
+                    } else {
+                        // Fill full ring with Red if any fail exists, then overlay Green for Pass percentage
+                        failCircle.style.strokeDashoffset = unsafeItemsCount > 0 ? '0' : String(circum);
+                        passCircle.style.strokeDashoffset = String(circum - (circum * safePct) / 100);
+                    }
+                }
+
+                const subEl = document.getElementById('repDeptSummarySub');
+                if (subEl) {
+                    const deptCountTotal = Object.keys(deptStats).length;
+                    subEl.textContent = `รวม ${totalItems} รายการ จาก ${deptCountTotal} แผนก/ศูนย์ (ผ่าน ${safeItemsCount} • ไม่ผ่าน ${unsafeItemsCount})`;
+                }
+
+                // Render Stacked Green (Pass) / Red (Fail) Horizontal Bars for ALL Departments
                 const deptBarsEl = document.getElementById('repDeptBars');
                 if (deptBarsEl) {
-                    const entries = Object.entries(deptCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
-                    const sumSample = Math.max(1, allItems.length);
+                    const entries = Object.entries(deptStats).sort((a, b) => b[1].total - a[1].total);
+                    const maxDeptTotal = Math.max(1, ...entries.map(([, s]) => s.total));
                     deptBarsEl.innerHTML = entries.length === 0
                         ? '<p class="text-xs text-slate-400">ยังไม่มีข้อมูลแยกแผนก</p>'
-                        : entries.map(([dName, dCount], idx) => {
-                            const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
-                            const pct = Math.round((dCount / sumSample) * 100);
+                        : entries.map(([dName, st]) => {
+                            const barTotalWidth = Math.max(18, Math.round((st.total / maxDeptTotal) * 100));
+                            const passShare = st.total > 0 ? Math.round((st.safe / st.total) * 100) : 0;
+                            const failShare = st.total > 0 ? Math.max(0, 100 - passShare) : 0;
                             return `
-                            <div class="flex items-center gap-3 text-xs">
-                                <div class="w-28 sm:w-36 h-6 rounded-full overflow-hidden bg-slate-100 p-0.5 shrink-0">
-                                    <div class="h-full rounded-full transition-all" style="width: ${Math.max(22, pct)}%; background-color: ${theme.bar};"></div>
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+                                    <span class="font-bold text-slate-700 truncate">${dName}</span>
+                                    <div class="flex items-center gap-1.5 text-[11px] font-bold shrink-0">
+                                        <span class="text-slate-700">รวม ${st.total}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">ผ่าน ${st.safe}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md ${st.fail > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400'}">ไม่ผ่าน ${st.fail}</span>
+                                    </div>
                                 </div>
-                                <span class="font-semibold text-slate-700 truncate">${dName}: <strong style="color:${theme.text}">${dCount} (${pct}%)</strong></span>
+                                <div class="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden p-0.5">
+                                    <div class="h-full rounded-full overflow-hidden flex transition-all duration-500" style="width: ${barTotalWidth}%;">
+                                        ${st.safe > 0 ? `<div class="h-full bg-emerald-500" style="width: ${passShare}%;" title="${dName} ผ่าน ${st.safe} รายการ"></div>` : ''}
+                                        ${st.fail > 0 ? `<div class="h-full bg-rose-500" style="width: ${failShare}%;" title="${dName} ไม่ผ่าน ${st.fail} รายการ"></div>` : ''}
+                                    </div>
+                                </div>
                             </div>`;
                         }).join('');
                 }
