@@ -13,7 +13,8 @@
  * - GEMINI_MODEL   : Optional model override (default: gemini-2.5-flash)
  */
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
 
 function extractBase64Parts(dataUrl) {
     if (!dataUrl || typeof dataUrl !== 'string') return null;
@@ -130,33 +131,49 @@ ${knowledgePrompt}
   ]
 }`;
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(DEFAULT_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const modelsToTry = [DEFAULT_MODEL, ...FALLBACK_MODELS.filter(m => m !== DEFAULT_MODEL)];
+        let geminiRes = null;
+        let rawResp = null;
+        let usedModel = DEFAULT_MODEL;
 
-        const geminiRes = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [
-                    {
-                        role: 'user',
-                        parts: [
-                            { text: systemPrompt },
-                            ...imageParts
-                        ]
+        for (const modelName of modelsToTry) {
+            usedModel = modelName;
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            geminiRes = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [
+                        {
+                            role: 'user',
+                            parts: [
+                                { text: systemPrompt },
+                                ...imageParts
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        temperature: 0.2,
+                        responseMimeType: 'application/json'
                     }
-                ],
-                generationConfig: {
-                    temperature: 0.2,
-                    responseMimeType: 'application/json'
-                }
-            })
-        });
+                })
+            });
 
-        const rawResp = await geminiRes.json();
+            rawResp = await geminiRes.json().catch(() => ({}));
+            if (geminiRes.ok) {
+                break;
+            }
+            const errMsgLower = String(rawResp?.error?.message || '').toLowerCase();
+            // Retry next fallback model only if the model is unavailable/not found
+            if (geminiRes.status !== 404 && !errMsgLower.includes('no longer available') && !errMsgLower.includes('not found')) {
+                break;
+            }
+        }
 
-        if (!geminiRes.ok) {
-            const errMsg = rawResp?.error?.message || `Gemini API Error (${geminiRes.status})`;
-            return res.status(geminiRes.status).json({
+        if (!geminiRes || !geminiRes.ok) {
+            const errMsg = rawResp?.error?.message || `Gemini API Error (${geminiRes ? geminiRes.status : 500})`;
+            return res.status(geminiRes ? geminiRes.status : 500).json({
                 ok: false,
                 error: 'GEMINI_API_ERROR',
                 message: errMsg
@@ -179,7 +196,7 @@ ${knowledgePrompt}
 
         return res.status(200).json({
             ok: true,
-            model: DEFAULT_MODEL,
+            model: usedModel,
             usedKnowledgeCount: knowledgeCases.length,
             analysis: parsed
         });
