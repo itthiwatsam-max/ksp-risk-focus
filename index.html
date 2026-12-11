@@ -563,6 +563,58 @@
                             </div>
                         </div>
 
+                        <!-- 1.5 AI VISION SAFETY ASSISTANT CARD (Camera / Upload -> Auto-Evaluate Checklist & Learn) -->
+                        <div class="soft-card p-5 space-y-3.5 bg-gradient-to-br from-[#f5f3ff] via-white to-[#ecfdf5] border-2 border-[#9b7ede]/30">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#38c998] text-white flex items-center justify-center text-base shadow-md shrink-0">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                            <span>AI ช่วยตรวจอุปกรณ์จากรูปถ่าย</span>
+                                            <span id="aiKbBadge" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">เรียนรู้แล้ว 0 เคส</span>
+                                        </h3>
+                                        <p class="text-[11px] text-slate-500">ถ่ายรูปหรืออัปโหลดภาพอุปกรณ์ (สูงสุด 4 รูป) เพื่อให้ AI ช่วยประเมิน Safe/Unsafe อัตโนมัติ</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="app.openAuthModal()" class="text-[11px] font-bold text-purple-600 hover:underline flex items-center gap-1">
+                                    <i class="fa-solid fa-key"></i> ตั้งค่า AI Key
+                                </button>
+                            </div>
+
+                            <!-- Camera & Gallery Capture Buttons -->
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="py-2.5 px-3 rounded-2xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm transition">
+                                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="app.handleAiPhotosSelected(this)" />
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                    <span>ถ่ายรูปด้วยกล้องสด</span>
+                                </label>
+                                <label class="py-2.5 px-3 rounded-2xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm transition">
+                                    <input type="file" accept="image/*" multiple class="hidden" onchange="app.handleAiPhotosSelected(this)" />
+                                    <i class="fa-solid fa-images text-sm"></i>
+                                    <span>อัปโหลดรูปภาพ (สูงสุด 4)</span>
+                                </label>
+                            </div>
+
+                            <!-- Selected Photos Preview Strip -->
+                            <div id="aiPhotoPreviewList" class="hidden flex items-center gap-2.5 overflow-x-auto py-1">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <!-- Analyze Button -->
+                            <button type="button" id="btnRunAiInspect" onclick="app.runAiInspection()" disabled
+                                class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7c3aed] to-[#2cb687] disabled:opacity-45 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition">
+                                <i class="fa-solid fa-robot"></i>
+                                <span id="btnRunAiInspectText">เริ่มให้ AI วิเคราะห์ภาพและประเมินเช็คลิสต์</span>
+                            </button>
+
+                            <!-- AI Analysis Summary Banner -->
+                            <div id="aiResultBanner" class="hidden p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 text-xs shadow-sm">
+                                <!-- Populated after AI responds -->
+                            </div>
+                        </div>
+
                         <!-- 2. Equipment Code Display & Quick Keypad / Chips (Matches "Amount Input ฿1,250" card) -->
                         <div class="soft-card p-5 space-y-3.5">
                             <div class="flex items-center justify-between">
@@ -949,6 +1001,24 @@
                     </div>
                 </div>
 
+                <!-- AI VISION SETTINGS (Gemini API Key) -->
+                <div class="p-4 rounded-2xl border-2 border-purple-200 bg-[#f9f7ff] space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                            <span>ตั้งค่า AI ช่วยตรวจจากรูปภาพ (Gemini Vision)</span>
+                        </h4>
+                        <span id="modalAiStatusBadge" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-extrabold">ตรวจสอบ...</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        ขอ API Key ฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" class="text-purple-600 font-bold underline">Google AI Studio</a> แล้วนำมาวางด้านล่าง (หรือตั้งค่า <code>GEMINI_API_KEY</code> บน Vercel เพื่อให้ใช้ได้ทุกเครื่องทันที)
+                    </p>
+                    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (Gemini API Key)" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-xs font-mono bg-white focus:border-purple-500 outline-none" />
+                    <button onclick="app.saveGeminiApiKey()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#2cb687] text-white font-bold text-xs transition shadow-sm">
+                        <i class="fa-solid fa-key mr-1"></i>บันทึก Gemini API Key
+                    </button>
+                </div>
+
                 <!-- Offline Queue Box -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                     <div>
@@ -1055,6 +1125,12 @@
             serverHasGoogleSheets: false,
             sheetRecordsByListId: {},
             sheetConnected: false,
+            // AI Vision State & Self-Learning Knowledge Base
+            geminiApiKey: localStorage.getItem('ksp_gemini_api_key') || '',
+            serverHasGeminiKey: false,
+            aiPhotos: [],
+            aiLastAnalysis: null,
+            aiKnowledgeCache: {},
 
             async init() {
                 this.currentList = this.config.equipmentLists[0];
@@ -1086,9 +1162,14 @@
                     const el = document.getElementById('googleSheetUrlInput');
                     if (el) el.value = this.googleSheetsUrl;
                 }
+                if (this.geminiApiKey) {
+                    const el = document.getElementById('geminiApiKeyInput');
+                    if (el) el.value = this.geminiApiKey;
+                }
 
                 this.updateOfflineQueueBadge();
                 await this.checkConnectionStatus();
+                await this.checkAiStatus();
 
                 // หากเชื่อมต่อ Google Sheets อยู่ ให้ดึงข้อมูลจริงทั้งหมดทุกหมวดอุปกรณ์มาอัปเดต Dashboard ทันที
                 if (this.hasGoogleSheetsConfigured()) {
@@ -2168,7 +2249,10 @@
                             <div class="flex items-start gap-2.5">
                                 <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5"
                                       style="background-color: ${theme.bg}; color: ${theme.text};">${idx + 1}</span>
-                                <label class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${q.title}</label>
+                                <div class="space-y-1">
+                                    <label class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed block">${q.title}</label>
+                                    <div id="ai_note_${q.internalName}" class="hidden text-[11px] rounded-xl px-2.5 py-1.5 leading-relaxed"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -2242,6 +2326,312 @@
                 `;
 
                 document.getElementById('formFieldsContainer').innerHTML = qHtml;
+
+                // Reset AI inspection widget state for the currently selected equipment & load learned KSP rules
+                this.resetAiWidgetForCurrentList();
+            },
+
+            // ==================== AI VISION INSPECTION & SELF-LEARNING LOOP ====================
+            async checkAiStatus() {
+                const badge = document.getElementById('modalAiStatusBadge');
+                try {
+                    const res = await fetch('/api/ai-inspect?action=status');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.serverConfigured) {
+                            this.serverHasGeminiKey = true;
+                            if (badge) badge.textContent = `พร้อมใช้งาน (${data.model || 'Gemini'})`;
+                            return;
+                        }
+                    }
+                } catch (e) {}
+
+                if (badge) {
+                    badge.textContent = this.geminiApiKey ? 'พร้อมใช้งาน (Key ในเครื่อง)' : 'รอใส่ API Key';
+                }
+            },
+
+            saveGeminiApiKey() {
+                const val = document.getElementById('geminiApiKeyInput')?.value.trim() || '';
+                this.geminiApiKey = val;
+                if (val) {
+                    localStorage.setItem('ksp_gemini_api_key', val);
+                    this.toast('บันทึก Gemini API Key เรียบร้อยแล้ว พร้อมให้ AI ตรวจภาพ!', 'success');
+                } else {
+                    localStorage.removeItem('ksp_gemini_api_key');
+                    this.toast('ล้าง Gemini API Key ในเครื่องแล้ว', 'info');
+                }
+                this.checkAiStatus();
+            },
+
+            getLocalAiKb(listId) {
+                try {
+                    const all = JSON.parse(localStorage.getItem('ksp_ai_kb_local') || '{}');
+                    return all[listId] || [];
+                } catch (e) {
+                    return [];
+                }
+            },
+
+            saveLocalAiKb(listId, entries) {
+                try {
+                    const all = JSON.parse(localStorage.getItem('ksp_ai_kb_local') || '{}');
+                    const cur = all[listId] || [];
+                    all[listId] = [...entries, ...cur].slice(0, 20);
+                    localStorage.setItem('ksp_ai_kb_local', JSON.stringify(all));
+                } catch (e) {}
+            },
+
+            async loadAiKnowledgeForList(listId) {
+                const localKb = this.getLocalAiKb(listId);
+                let combined = [...localKb];
+                if (this.hasGoogleSheetsConfigured()) {
+                    try {
+                        const data = await this.callGoogleSheetsApi('GET', { action: 'GET_AI_KB', listId });
+                        if (data && data.ok && Array.isArray(data.knowledge)) {
+                            combined = data.knowledge;
+                        }
+                    } catch (e) {}
+                }
+                this.aiKnowledgeCache[listId] = combined;
+                const badge = document.getElementById('aiKbBadge');
+                if (badge) badge.textContent = `เรียนรู้แล้ว ${combined.length} เคส`;
+                return combined;
+            },
+
+            resetAiWidgetForCurrentList() {
+                this.aiPhotos = [];
+                this.aiLastAnalysis = null;
+                const preview = document.getElementById('aiPhotoPreviewList');
+                if (preview) {
+                    preview.innerHTML = '';
+                    preview.classList.add('hidden');
+                }
+                const banner = document.getElementById('aiResultBanner');
+                if (banner) {
+                    banner.innerHTML = '';
+                    banner.classList.add('hidden');
+                }
+                const btn = document.getElementById('btnRunAiInspect');
+                if (btn) btn.disabled = true;
+
+                if (this.currentList) {
+                    this.loadAiKnowledgeForList(this.currentList.listId);
+                }
+            },
+
+            async handleAiPhotosSelected(inputEl) {
+                const files = Array.from(inputEl.files || []);
+                if (files.length === 0) return;
+
+                for (const file of files) {
+                    if (this.aiPhotos.length >= 4) break;
+                    try {
+                        const dataUrl = await this.compressImageToDataUrl(file, 1024, 0.78);
+                        this.aiPhotos.push(dataUrl);
+                    } catch (e) {}
+                }
+                inputEl.value = '';
+                this.renderAiPhotosPreview();
+            },
+
+            removeAiPhoto(idx) {
+                this.aiPhotos.splice(idx, 1);
+                this.renderAiPhotosPreview();
+            },
+
+            renderAiPhotosPreview() {
+                const preview = document.getElementById('aiPhotoPreviewList');
+                const btn = document.getElementById('btnRunAiInspect');
+                if (!preview) return;
+
+                if (this.aiPhotos.length === 0) {
+                    preview.innerHTML = '';
+                    preview.classList.add('hidden');
+                    if (btn) btn.disabled = true;
+                    return;
+                }
+
+                preview.classList.remove('hidden');
+                if (btn) btn.disabled = false;
+
+                preview.innerHTML = this.aiPhotos.map((src, i) => `
+                    <div class="relative shrink-0">
+                        <img src="${src}" class="w-20 h-20 object-cover rounded-2xl border-2 border-purple-200 shadow-sm" />
+                        <button type="button" onclick="app.removeAiPhoto(${i})"
+                            class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center absolute -top-1.5 -right-1.5 shadow">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+            },
+
+            async runAiInspection() {
+                if (this.aiPhotos.length === 0) {
+                    this.toast('กรุณาถ่ายหรืออัปโหลดรูปภาพอุปกรณ์ก่อน', 'warning');
+                    return;
+                }
+                if (!this.serverHasGeminiKey && !this.geminiApiKey) {
+                    this.toast('กรุณาใส่ Gemini API Key ในหน้าตั้งค่าก่อนใช้งาน AI', 'warning');
+                    this.openAuthModal();
+                    return;
+                }
+
+                const listObj = this.currentList;
+                const btn = document.getElementById('btnRunAiInspect');
+                const btnText = document.getElementById('btnRunAiInspectText');
+                const banner = document.getElementById('aiResultBanner');
+
+                if (btn) btn.disabled = true;
+                if (btnText) btnText.textContent = 'AI กำลังสแกนรูปภาพและเทียบเกณฑ์เช็คลิสต์...';
+
+                try {
+                    const kbCases = this.aiKnowledgeCache[listObj.listId] || await this.loadAiKnowledgeForList(listObj.listId);
+
+                    const res = await fetch('/api/ai-inspect', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(this.geminiApiKey ? { 'x-gemini-api-key': this.geminiApiKey } : {})
+                        },
+                        body: JSON.stringify({
+                            equipmentName: listObj.browseTitle || listObj.listName,
+                            questions: (listObj.questions || []).map(q => ({
+                                internalName: q.internalName,
+                                title: q.title
+                            })),
+                            images: this.aiPhotos,
+                            knowledgeCases: kbCases.slice(0, 12)
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok || !data.ok || !data.analysis) {
+                        throw new Error(data.message || data.error || 'AI ไม่สามารถวิเคราะห์ภาพได้');
+                    }
+
+                    const analysis = data.analysis;
+                    this.aiLastAnalysis = analysis;
+
+                    // 1. Auto-fill detected equipment code (OCR) if Title box is currently empty
+                    const titleInput = document.getElementById('pa_Title');
+                    if (analysis.detectedCode && titleInput && !titleInput.value.trim()) {
+                        titleInput.value = analysis.detectedCode;
+                    }
+
+                    // 2. Auto-attach first AI photo into first checklist photo slot so it gets uploaded to Google Drive too
+                    const firstPhotoField = (listObj.questions || []).find(q => q.photoField)?.photoField;
+                    if (firstPhotoField && !this.formPhotos[firstPhotoField] && this.aiPhotos[0]) {
+                        this.formPhotos[firstPhotoField] = this.aiPhotos[0];
+                        const img = document.getElementById('preview_' + firstPhotoField);
+                        const wrap = document.getElementById('wrap_preview_' + firstPhotoField);
+                        if (img) { img.src = this.aiPhotos[0]; img.classList.remove('hidden'); }
+                        if (wrap) wrap.classList.remove('hidden');
+                    }
+
+                    // 3. Apply per-question AI answers & display visual reason badges
+                    let unsafeByAi = 0;
+                    let manualCheckCount = 0;
+                    const aiItems = Array.isArray(analysis.items) ? analysis.items : [];
+                    aiItems.forEach(aiItem => {
+                        const qKey = aiItem.internalName;
+                        const ans = ['Safe', 'Unsafe', 'N/A'].includes(aiItem.answer) ? aiItem.answer : 'Safe';
+                        this.setQuestionAnswer(qKey, ans);
+                        if (ans === 'Unsafe') unsafeByAi++;
+                        if (aiItem.needsManualCheck) manualCheckCount++;
+
+                        const noteEl = document.getElementById('ai_note_' + qKey);
+                        if (noteEl) {
+                            const conf = aiItem.confidence ? ` (${aiItem.confidence}%)` : '';
+                            if (aiItem.needsManualCheck) {
+                                noteEl.className = 'text-[11px] rounded-xl px-2.5 py-1.5 leading-relaxed bg-amber-50 border border-amber-200 text-amber-800';
+                                noteEl.innerHTML = `<i class="fa-solid fa-hand-pointer mr-1"></i><strong>AI แนะนำตรวจหน้างานเพิ่ม:</strong> ${aiItem.reason || 'ไม่สามารถตรวจสอบจากภาพนิ่งได้'}`;
+                            } else if (ans === 'Unsafe') {
+                                noteEl.className = 'text-[11px] rounded-xl px-2.5 py-1.5 leading-relaxed bg-rose-50 border border-rose-200 text-rose-700';
+                                noteEl.innerHTML = `<i class="fa-solid fa-robot mr-1"></i><strong>AI พบความเสี่ยง${conf}:</strong> ${aiItem.reason || '-'}`;
+                            } else {
+                                noteEl.className = 'text-[11px] rounded-xl px-2.5 py-1.5 leading-relaxed bg-purple-50 border border-purple-200 text-purple-800';
+                                noteEl.innerHTML = `<i class="fa-solid fa-robot mr-1"></i><strong>AI ประเมินปกติ${conf}:</strong> ${aiItem.reason || '-'}`;
+                            }
+                            noteEl.classList.remove('hidden');
+                        }
+                    });
+
+                    // 4. Fill recommended action into Remark box if empty or append AI summary
+                    const remarkEl = document.getElementById('pa_Remark');
+                    if (remarkEl && analysis.recommendedAction && !remarkEl.value.trim()) {
+                        remarkEl.value = `[AI] ${analysis.recommendedAction}`;
+                    }
+
+                    // 5. Render AI Summary Banner
+                    if (banner) {
+                        const isRisk = unsafeByAi > 0 || analysis.overallResult === 'ไม่ผ่าน';
+                        const mismatchWarn = analysis.matchesSelectedEquipment === false
+                            ? `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ภาพที่อัปโหลดดูเหมือน "${analysis.detectedEquipment || 'อุปกรณ์อื่น'}" ไม่ตรงกับหมวดที่เลือก (${listObj.shortName})</div>`
+                            : '';
+                        banner.innerHTML = `
+                            ${mismatchWarn}
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-sparkles text-purple-600"></i>
+                                    ผลวิเคราะห์ AI: ${analysis.detectedEquipment || listObj.shortName}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isRisk ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                    ${isRisk ? `พบจุดเสี่ยง ${unsafeByAi} ข้อ` : 'เบื้องต้นปกติ (Safe)'}
+                                </span>
+                            </div>
+                            <p class="text-slate-600 leading-relaxed">${analysis.summary || ''}</p>
+                            ${manualCheckCount > 0 ? `<p class="text-[11px] text-amber-700 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i>มี ${manualCheckCount} ข้อที่ต้องทดสอบด้วยตนเองหน้างาน กรุณาตรวจทานก่อนกดบันทึก</p>` : ''}
+                            <p class="text-[10px] text-purple-600 font-semibold"><i class="fa-solid fa-brain mr-1"></i>หากคุณแก้ไขคำตอบของ AI แล้วกดบันทึก ระบบจะจดจำเคสนี้ลง AI_Knowledge_Base เพื่อให้ AI ฉลาดขึ้นในครั้งถัดไป!</p>
+                        `;
+                        banner.classList.remove('hidden');
+                    }
+
+                    this.toast('AI วิเคราะห์ภาพและเติมเช็คลิสต์ให้แล้ว กรุณาตรวจทานและกดบันทึก', 'success');
+                } catch (err) {
+                    this.toast('AI Error: ' + err.message, 'error');
+                } finally {
+                    if (btn) btn.disabled = false;
+                    if (btnText) btnText.textContent = 'วิเคราะห์ภาพใหม่อีกครั้งด้วย AI';
+                }
+            },
+
+            async sendAiCorrectionFeedback(listObj, finalAnswersObj, inspectorVal, remarkVal, recordId) {
+                if (!this.aiLastAnalysis || !Array.isArray(this.aiLastAnalysis.items)) return;
+                const entries = [];
+                this.aiLastAnalysis.items.forEach(aiItem => {
+                    const humanAns = finalAnswersObj[aiItem.internalName];
+                    if (!humanAns) return;
+                    // บันทึกเคสที่คนแก้ผลของ AI (หรือทุกเคสที่ AI มั่นใจน้อยกว่า 75% เพื่อสอน AI)
+                    const wasCorrected = String(aiItem.answer) !== String(humanAns);
+                    if (wasCorrected) {
+                        const qObj = (listObj.questions || []).find(q => q.internalName === aiItem.internalName);
+                        entries.push({
+                            listId: listObj.listId,
+                            equipmentName: listObj.shortName || listObj.browseTitle,
+                            questionKey: aiItem.internalName,
+                            questionTitle: qObj ? qObj.title : aiItem.internalName,
+                            aiAnswer: aiItem.answer,
+                            humanAnswer: humanAns,
+                            reason: remarkVal || `เจ้าหน้าที่ปรับผลจาก ${aiItem.answer} เป็น ${humanAns}`,
+                            inspectorName: inspectorVal,
+                            recordId: String(recordId || '')
+                        });
+                    }
+                });
+
+                if (entries.length === 0) return;
+
+                // บันทึกลง Local Cache ทันทีและส่งเข้าแท็บ AI_Knowledge_Base ใน Google Sheet
+                this.saveLocalAiKb(listObj.listId, entries);
+                if (this.hasGoogleSheetsConfigured()) {
+                    try {
+                        await this.callGoogleSheetsApi('POST', null, {
+                            action: 'SAVE_AI_FEEDBACK',
+                            entries
+                        });
+                    } catch (e) {}
+                }
             },
 
             compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
@@ -2515,6 +2905,13 @@
                     this.toast('เน็ตขัดข้อง — พักข้อมูลลงคิว Offline ไว้แล้ว จะซิงค์ขึ้น Google Sheet อัตโนมัติ', 'warning');
                 } else {
                     this.toast('บันทึกในเครื่องแล้ว (ตั้งค่า Google Sheets URL เพื่อเก็บข้อมูลออนไลน์ทุกเครื่อง)', 'warning');
+                }
+
+                // ส่งเคสที่เจ้าหน้าที่แก้ไขผลของ AI ไปสอน AI ลงแท็บ AI_Knowledge_Base (Self-Learning Loop)
+                if (this.aiLastAnalysis) {
+                    const finalRecId = newRecord.RecordID || newRecord.ID || newRecord.Id || '';
+                    this.sendAiCorrectionFeedback(listObj, answersObj, inspectorVal, remarkVal, finalRecId);
+                    this.aiLastAnalysis = null;
                 }
 
                 this.renderDashboard();

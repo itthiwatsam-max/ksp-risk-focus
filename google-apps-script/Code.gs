@@ -25,7 +25,23 @@
  */
 
 const MASTER_SHEET_NAME = 'All_Inspections';
+const AI_KB_SHEET_NAME = 'AI_Knowledge_Base';
 const DRIVE_ROOT_FOLDER_NAME = 'KSP_RiskFocus_Photos';
+
+const AI_KB_HEADERS = [
+  'FeedbackID',
+  'Timestamp',
+  'ListId',
+  'EquipmentName',
+  'QuestionKey',
+  'QuestionTitle',
+  'AI_Answer',
+  'Human_Answer',
+  'WasCorrected',
+  'ReasonOrRule',
+  'InspectorName',
+  'RecordID'
+];
 
 const MASTER_HEADERS = [
   'RecordID',
@@ -67,6 +83,86 @@ function ensureMasterSheet(ss) {
     styleHeaderRow(sh, MASTER_HEADERS.length, '#d9ead3');
   }
   return sh;
+}
+
+/**
+ * สร้างแท็บ AI_Knowledge_Base สำหรับเก็บเคสที่เจ้าหน้าที่สอน/แก้ไข AI เพื่อนำไปอ้างอิงในครั้งถัดไป
+ */
+function ensureAiKnowledgeSheet(ss) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(AI_KB_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(AI_KB_SHEET_NAME);
+    sh.appendRow(AI_KB_HEADERS);
+    styleHeaderRow(sh, AI_KB_HEADERS.length, '#e1d5f7');
+  } else if (sh.getLastRow() === 0) {
+    sh.appendRow(AI_KB_HEADERS);
+    styleHeaderRow(sh, AI_KB_HEADERS.length, '#e1d5f7');
+  }
+  return sh;
+}
+
+function readAiKnowledgeBase(ss, listId) {
+  const sh = ensureAiKnowledgeSheet(ss);
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, AI_KB_HEADERS.length).getValues();
+  const out = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (listId && String(r[2]) !== String(listId)) continue;
+    out.push({
+      feedbackId: String(r[0] || ''),
+      timestamp: String(r[1] || ''),
+      listId: String(r[2] || ''),
+      equipmentName: String(r[3] || ''),
+      questionKey: String(r[4] || ''),
+      questionTitle: String(r[5] || ''),
+      aiAnswer: String(r[6] || ''),
+      humanAnswer: String(r[7] || ''),
+      wasCorrected: String(r[8]) === 'YES',
+      reason: String(r[9] || ''),
+      inspectorName: String(r[10] || ''),
+      recordId: String(r[11] || '')
+    });
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
+function saveAiKnowledgeFeedback(ss, body) {
+  const sh = ensureAiKnowledgeSheet(ss);
+  const nowThai = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+  const entries = Array.isArray(body.entries) ? body.entries : [body];
+  let savedCount = 0;
+
+  entries.forEach(function (entry) {
+    if (!entry || !entry.humanAnswer) return;
+    const fbId = 'KB-' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyMMddHHmmss') + '-' + Math.floor(100 + Math.random() * 900);
+    const wasCorrected = entry.aiAnswer && String(entry.aiAnswer) !== String(entry.humanAnswer);
+    sh.appendRow([
+      fbId,
+      nowThai,
+      String(entry.listId || ''),
+      String(entry.equipmentName || ''),
+      String(entry.questionKey || ''),
+      String(entry.questionTitle || ''),
+      String(entry.aiAnswer || ''),
+      String(entry.humanAnswer || ''),
+      wasCorrected ? 'YES' : 'NO',
+      String(entry.reason || ''),
+      String(entry.inspectorName || ''),
+      String(entry.recordId || '')
+    ]);
+    savedCount++;
+  });
+
+  return {
+    ok: true,
+    savedCount: savedCount,
+    totalKnowledge: Math.max(0, sh.getLastRow() - 1),
+    message: 'บันทึกความรู้ให้ AI (' + savedCount + ' รายการ) ลงแท็บ AI_Knowledge_Base สำเร็จ!'
+  };
 }
 
 /**
@@ -166,6 +262,15 @@ function doGet(e) {
       });
     }
 
+    if (action === 'GET_AI_KB') {
+      const kb = readAiKnowledgeBase(ss, params.listId || '');
+      return jsonResponse({
+        ok: true,
+        knowledge: kb,
+        count: kb.length
+      });
+    }
+
     // Default: LOAD_ALL (ดึงข้อมูลทั้งหมดทุกหมวดอุปกรณ์ในครั้งเดียวเพื่อความเร็ว)
     const allGrouped = readAllRecordsGrouped(ss);
     return jsonResponse({
@@ -236,6 +341,15 @@ function doPost(e) {
     if (action === 'deleteItem' || action === 'DELETE_INSPECTION') {
       const result = deleteInspectionRecord(ss, body.recordId || body.itemId, body.equipmentShortName || body.listName);
       return jsonResponse(result);
+    }
+
+    if (action === 'GET_AI_KB') {
+      const kb = readAiKnowledgeBase(ss, body.listId || '');
+      return jsonResponse({ ok: true, knowledge: kb, count: kb.length });
+    }
+
+    if (action === 'SAVE_AI_FEEDBACK') {
+      return jsonResponse(saveAiKnowledgeFeedback(ss, body));
     }
 
     return jsonResponse({ ok: false, error: 'ไม่รู้จักคำสั่ง action: ' + action });
