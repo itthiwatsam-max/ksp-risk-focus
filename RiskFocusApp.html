@@ -394,10 +394,20 @@
                             </div>
                         </div>
 
-                        <!-- Circular Group Selector Bubbles (Like Dad / Mom / Child avatars at top right) -->
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 overflow-x-auto pb-1">
-                            <span class="text-xs font-bold text-slate-400 shrink-0 hidden sm:inline">กลุ่มอุปกรณ์:</span>
-                            <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-around sm:justify-end" id="dashGroupBubbles">
+                        <!-- Horizontal Scrollable Equipment Bubbles (All + 28 Equipment Items) -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-400">เลือกดูตามอุปกรณ์ (เลื่อนแนวนอนได้ครบ 28 หมวด):</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="app.scrollDashBubbles(-260)" title="เลื่อนซ้าย" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" onclick="app.scrollDashBubbles(260)" title="เลื่อนขวา" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="dashGroupBubbles" class="flex items-start gap-3 overflow-x-auto pb-2 pt-1 scroll-smooth">
                                 <!-- Populated by JS -->
                             </div>
                         </div>
@@ -522,14 +532,14 @@
                                 </div>
                             </div>
 
-                            <!-- 2. Safe-Only Equipment Chart (Replaces Donut Chart): Shows Equipment Name, Safe Count & Areas/Departments -->
+                            <!-- 2. Risk-Only Equipment Chart: Shows Equipment Name, Risk Count & Areas/Departments -->
                             <div class="soft-card p-5 sm:p-6 space-y-4">
                                 <div class="flex items-center justify-between gap-2">
                                     <div>
-                                        <h3 class="text-sm font-bold text-slate-800">กราฟอุปกรณ์ที่ไม่พบความเสี่ยง (Safe)</h3>
-                                        <p id="safeOnlyChartSub" class="text-[11px] text-slate-400">แสดงชื่ออุปกรณ์ • จำนวนที่ปลอดภัย • พื้นที่/แผนก</p>
+                                        <h3 class="text-sm font-bold text-slate-800">กราฟอุปกรณ์ที่พบความเสี่ยง (Risk)</h3>
+                                        <p id="safeOnlyChartSub" class="text-[11px] text-slate-400">แสดงชื่ออุปกรณ์ • จำนวนที่พบความเสี่ยง • พื้นที่/แผนก</p>
                                     </div>
-                                    <span id="safeOnlyTotalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#e6f9f2] text-[#1fa97c] shrink-0">0 รายการ</span>
+                                    <span id="safeOnlyTotalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#fdeef1] text-[#d14764] shrink-0">พบความเสี่ยง 0 รายการ</span>
                                 </div>
 
                                 <div id="safeOnlyEquipmentChart" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
@@ -1519,29 +1529,50 @@
                 this.renderDashboard();
             },
 
+            scrollDashBubbles(deltaPx) {
+                const el = document.getElementById('dashGroupBubbles');
+                if (el) el.scrollBy({ left: deltaPx, behavior: 'smooth' });
+            },
+
             // ==================== DASHBOARD RENDERER (Screen 1 Style) ====================
             renderDashboard() {
-                const grpObj = EQUIPMENT_GROUPS.find(g => g.id === this.activeGroupFilter) || EQUIPMENT_GROUPS[0];
                 const deptFilter = document.getElementById('dashDeptFilter')?.value || 'ALL';
 
-                // Render Top Group Avatar Bubbles (Like Dad / Mom / Child)
+                // Render Horizontal Scrollable Equipment Bubbles (All + all 28 Equipment items)
                 const bubblesEl = document.getElementById('dashGroupBubbles');
                 if (bubblesEl) {
-                    bubblesEl.innerHTML = EQUIPMENT_GROUPS.map(g => {
-                        const active = g.id === this.activeGroupFilter;
-                        return `
-                        <button onclick="app.setGroupFilter('${g.id}')" class="flex flex-col items-center gap-1 group">
-                            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm transition shadow-sm ${active ? 'ring-2 ring-offset-2 ring-[#2cb687] scale-105' : 'opacity-80 hover:opacity-100'}"
-                                 style="background-color: ${g.theme.bg}; color: ${g.theme.text}; border: 1.5px solid ${g.theme.border};">
-                                <i class="fa-solid ${g.icon}"></i>
+                    const allActive = this.activeGroupFilter === 'ALL';
+                    const allBtnHtml = `
+                        <button type="button" onclick="app.setGroupFilter('ALL')" class="flex flex-col items-center gap-1 shrink-0 w-16 group">
+                            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm transition shadow-sm ${allActive ? 'ring-2 ring-offset-2 ring-[#2cb687] scale-105' : 'opacity-80 hover:opacity-100'}"
+                                 style="background-color: #e6f9f2; color: #1fa97c; border: 1.5px solid #b8eedb;">
+                                <i class="fa-solid fa-layer-group"></i>
                             </div>
-                            <span class="text-[10px] ${active ? 'font-bold text-slate-800' : 'font-medium text-slate-400'}">${g.label}</span>
+                            <span class="text-[10px] ${allActive ? 'font-bold text-slate-800' : 'font-medium text-slate-400'} truncate w-full text-center">ทั้งหมด</span>
+                        </button>`;
+
+                    const eqBtnsHtml = this.config.equipmentLists.map((l, idx) => {
+                        const active = this.activeGroupFilter === l.listName;
+                        const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
+                        const safeName = l.listName.replace(/'/g, "\\'");
+                        return `
+                        <button type="button" onclick="app.setGroupFilter('${safeName}')" class="flex flex-col items-center gap-1 shrink-0 w-16 group">
+                            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm transition shadow-sm relative ${active ? 'ring-2 ring-offset-2 ring-[#2cb687] scale-105' : 'opacity-85 hover:opacity-100'}"
+                                 style="background-color: ${theme.bg}; color: ${theme.text}; border: 1.5px solid ${theme.border};">
+                                <i class="fa-solid ${l.icon || 'fa-screwdriver-wrench'}"></i>
+                            </div>
+                            <span class="text-[10px] ${active ? 'font-bold text-slate-800' : 'font-medium text-slate-400'} truncate w-full text-center">${l.shortName || l.btnLabel}</span>
                         </button>`;
                     }).join('');
+
+                    bubblesEl.innerHTML = allBtnHtml + eqBtnsHtml;
                 }
 
-                // Calculate Aggregate Stats across matching lists
-                const filteredLists = this.config.equipmentLists.filter(l => grpObj.match(l));
+                // Filter by selected equipment (or ALL)
+                const filteredLists = this.activeGroupFilter === 'ALL'
+                    ? this.config.equipmentLists
+                    : this.config.equipmentLists.filter(l => l.listName === this.activeGroupFilter);
+
                 let totalCount = 0;
                 let unsafeCount = 0;
 
@@ -1549,15 +1580,14 @@
                     const localItems = this.getAllItemsForListSync(l);
                     let count = this.sheetConnected ? localItems.length : (Number(l.itemCount) || localItems.length);
                     let listUnsafe = 0;
-                    const safeDeptMap = {};
+                    const riskDeptMap = {};
 
                     localItems.forEach(it => {
                         const dept = this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่';
                         if (deptFilter === 'ALL' || dept === deptFilter) {
                             if (this.isItemUnsafe(it, l)) {
                                 listUnsafe++;
-                            } else {
-                                safeDeptMap[dept] = (safeDeptMap[dept] || 0) + 1;
+                                riskDeptMap[dept] = (riskDeptMap[dept] || 0) + 1;
                             }
                         }
                     });
@@ -1575,7 +1605,7 @@
                         count,
                         safe: listSafe,
                         unsafe: listUnsafe,
-                        safeDeptMap,
+                        riskDeptMap,
                         theme: PASTEL_THEMES[idx % PASTEL_THEMES.length]
                     };
                 }).sort((a, b) => b.count - a.count);
@@ -1641,60 +1671,60 @@
                     }).join('');
                 }
 
-                // Render Safe-Only Equipment Horizontal Bar Chart (Name, Safe Count, Areas/Departments)
-                this.renderSafeOnlyEquipmentChart(listStats, safeCount);
+                // Render Risk-Only Equipment Horizontal Bar Chart (Name, Risk Count, Areas/Departments)
+                this.renderRiskOnlyEquipmentChart(listStats, unsafeCount);
             },
 
-            renderSafeOnlyEquipmentChart(listStats, totalSafeCount) {
+            renderRiskOnlyEquipmentChart(listStats, totalRiskCount) {
                 const container = document.getElementById('safeOnlyEquipmentChart');
                 const badge = document.getElementById('safeOnlyTotalBadge');
                 const sub = document.getElementById('safeOnlyChartSub');
-                if (badge) badge.textContent = `ปลอดภัย ${totalSafeCount.toLocaleString()} รายการ`;
+                if (badge) badge.textContent = `พบความเสี่ยง ${totalRiskCount.toLocaleString()} รายการ`;
                 if (!container) return;
 
-                const safeLists = listStats
-                    .filter(s => s.safe > 0)
-                    .sort((a, b) => b.safe - a.safe);
+                const riskLists = listStats
+                    .filter(s => s.unsafe > 0)
+                    .sort((a, b) => b.unsafe - a.unsafe);
 
                 if (sub) {
-                    sub.textContent = `พบ ${safeLists.length} หมวดอุปกรณ์ที่ผ่านเกณฑ์ • แสดงชื่อ จำนวน และพื้นที่`;
+                    sub.textContent = `พบ ${riskLists.length} หมวดอุปกรณ์ที่มีความเสี่ยง • แสดงชื่อ จำนวน และพื้นที่`;
                 }
 
-                if (safeLists.length === 0) {
-                    container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">ยังไม่มีรายการอุปกรณ์ที่ปลอดภัยในตัวกรองนี้</div>`;
+                if (riskLists.length === 0) {
+                    container.innerHTML = `<div class="py-10 text-center text-xs text-emerald-600 font-bold"><i class="fa-solid fa-circle-check text-lg block mb-1"></i>ไม่พบอุปกรณ์ที่มีความเสี่ยงในตัวกรองนี้!</div>`;
                     return;
                 }
 
-                const maxSafe = Math.max(1, ...safeLists.map(s => s.safe));
-                container.innerHTML = safeLists.map(st => {
-                    const barPct = Math.max(12, Math.round((st.safe / maxSafe) * 100));
-                    const sharePct = totalSafeCount > 0 ? Math.round((st.safe / totalSafeCount) * 100) : 0;
-                    const deptEntries = Object.entries(st.safeDeptMap || {}).sort((a, b) => b[1] - a[1]);
+                const maxRisk = Math.max(1, ...riskLists.map(s => s.unsafe));
+                container.innerHTML = riskLists.map(st => {
+                    const barPct = Math.max(12, Math.round((st.unsafe / maxRisk) * 100));
+                    const sharePct = totalRiskCount > 0 ? Math.round((st.unsafe / totalRiskCount) * 100) : 0;
+                    const deptEntries = Object.entries(st.riskDeptMap || {}).sort((a, b) => b[1] - a[1]);
                     const areaChips = deptEntries.slice(0, 4).map(([dName, dCnt]) =>
-                        `<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200/80 text-[10px] font-semibold text-slate-600"><i class="fa-solid fa-location-dot text-emerald-500 mr-1"></i>${dName} (${dCnt})</span>`
+                        `<span class="px-2 py-0.5 rounded-full bg-white border border-rose-200/80 text-[10px] font-semibold text-slate-700"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${dName} (${dCnt})</span>`
                     ).join('');
                     const moreAreas = deptEntries.length > 4
-                        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">+${deptEntries.length - 4} พื้นที่</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-[10px] font-bold text-rose-700">+${deptEntries.length - 4} พื้นที่</span>`
                         : '';
 
                     return `
-                    <div onclick="app.openEquipmentModule('${st.list.listName.replace(/'/g, "\\'")}')"
-                         class="p-3.5 rounded-2xl bg-[#f4fcf8] hover:bg-[#e9f9f1] border border-emerald-200/70 cursor-pointer transition space-y-2">
+                    <div onclick="app.openEquipmentModule('${st.list.listName.replace(/'/g, "\\'")}'); app.setReportFilter('UNSAFE');"
+                         class="p-3.5 rounded-2xl bg-[#fff5f6] hover:bg-[#fdeef1] border border-rose-200/80 cursor-pointer transition space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
-                                    <i class="fa-solid ${st.list.icon || 'fa-shield-check'}"></i>
+                                <span class="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
+                                    <i class="fa-solid ${st.list.icon || 'fa-triangle-exclamation'}"></i>
                                 </span>
                                 <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${st.list.shortName || st.list.browseTitle}</span>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">
-                                ${st.safe.toLocaleString()} รายการ (${sharePct}%)
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
+                                ${st.unsafe.toLocaleString()} รายการ (${sharePct}%)
                             </span>
                         </div>
 
-                        <!-- Green Horizontal Bar -->
-                        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-emerald-100">
-                            <div class="h-full rounded-full bg-gradient-to-r from-[#38c998] to-[#10b981] transition-all duration-500" style="width: ${barPct}%;"></div>
+                        <!-- Red Horizontal Bar -->
+                        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-rose-100">
+                            <div class="h-full rounded-full bg-gradient-to-r from-[#fb7185] to-[#e11d48] transition-all duration-500" style="width: ${barPct}%;"></div>
                         </div>
 
                         <!-- Areas / Departments Chips -->
