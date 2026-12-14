@@ -298,7 +298,7 @@
                     <button onclick="app.switchTab('dashboard')" id="snav-dashboard" class="snav-item active w-full px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-[#e6f9f2] text-[#1fa97c] flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></span>
-                            <span>หน้าหลัก & สรุปผล</span>
+                            <span class="whitespace-nowrap">หน้าหลัก</span>
                         </div>
                         <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold" id="sideTotalBadge">0</span>
                     </button>
@@ -306,7 +306,7 @@
                     <button onclick="app.switchTab('categories')" id="snav-categories" class="snav-item w-full px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-[#fff2e6] text-[#ff9f59] flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
-                            <span>หมวดอุปกรณ์ & เช็คลิสต์</span>
+                            <span class="whitespace-nowrap">หมวดอุปกรณ์</span>
                         </div>
                         <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-bold">28</span>
                     </button>
@@ -314,14 +314,14 @@
                     <button onclick="app.switchTab('reports')" id="snav-reports" class="snav-item w-full px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-[#eaf5fc] text-[#4ea8de] flex items-center justify-center"><i class="fa-solid fa-chart-column"></i></span>
-                            <span>รายงาน & ประวัติการตรวจ</span>
+                            <span class="whitespace-nowrap">รายงาน</span>
                         </div>
                     </button>
 
                     <button onclick="app.switchTab('manuals')" id="snav-manuals" class="snav-item w-full px-4 py-3 rounded-2xl flex items-center justify-between text-sm">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-[#f3effc] text-[#9b7ede] flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span>
-                            <span>คู่มือมาตรฐาน (PDF)</span>
+                            <span class="whitespace-nowrap">คู่มือมาตรฐาน (PDF)</span>
                         </div>
                         <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-bold">21</span>
                     </button>
@@ -476,27 +476,63 @@
 
                         </div>
 
-                        <!-- RIGHT COLUMN (5 cols on Desktop): Donut Chart Overview + Quick Equipment Grid -->
+                        <!-- RIGHT COLUMN (5 cols on Desktop): Safety Gauge + Safe-Only Equipment Chart + Quick Grid -->
                         <div class="lg:col-span-5 space-y-6">
 
-                            <!-- Category Overview Donut Chart (Matches "Category Overview" donut with center total) -->
-                            <div class="soft-card p-5 sm:p-6 space-y-4">
+                            <!-- 1. Safety Equipment Percentage Gauge Card -->
+                            <div class="soft-card p-5 sm:p-6 space-y-3 bg-gradient-to-b from-white to-[#f2fcf8] border border-[#38c998]/25">
                                 <div class="flex items-center justify-between">
-                                    <h3 class="text-sm font-bold text-slate-800">สัดส่วนรายการตรวจ (Category Overview)</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fff2e6] text-[#ff9f59]">Real-time</span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-800">เกจเปอร์เซ็นต์อุปกรณ์ปลอดภัย</h3>
+                                        <p class="text-[11px] text-slate-400">สัดส่วนอุปกรณ์ที่ตรวจแล้วไม่พบความเสี่ยง</p>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f9f2] text-[#1fa97c]">Safe Rate</span>
                                 </div>
 
-                                <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
-                                    <canvas id="dashDonutChart"></canvas>
-                                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                        <span class="text-[11px] text-slate-400 font-semibold">รวมทั้งหมด</span>
-                                        <span id="donutCenterTotal" class="text-2xl font-extrabold text-slate-800">375</span>
-                                        <span class="text-[10px] text-[#2cb687] font-bold">รายการ</span>
+                                <!-- Semi-Circle SVG Gauge -->
+                                <div class="relative w-full max-w-[260px] mx-auto pt-2 pb-1">
+                                    <svg viewBox="0 0 220 128" class="w-full h-auto overflow-visible">
+                                        <defs>
+                                            <linearGradient id="safeGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#38c998" />
+                                                <stop offset="100%" stop-color="#10b981" />
+                                            </linearGradient>
+                                        </defs>
+                                        <!-- Background track arc (semicircle radius 86, length ~270.18) -->
+                                        <path d="M 24 110 A 86 86 0 0 1 196 110" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round" />
+                                        <!-- Safe progress arc -->
+                                        <path id="dashSafeGaugeArc" d="M 24 110 A 86 86 0 0 1 196 110" fill="none" stroke="url(#safeGaugeGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="270.18" stroke-dashoffset="270.18" style="transition: stroke-dashoffset 0.7s ease;" />
+                                    </svg>
+                                    <div class="absolute inset-x-0 bottom-2 flex flex-col items-center justify-end pointer-events-none">
+                                        <span id="dashSafeGaugePct" class="text-3xl sm:text-4xl font-extrabold text-emerald-600 leading-none">0%</span>
+                                        <span class="text-[11px] font-bold text-slate-500 mt-1">อุปกรณ์ปลอดภัย (Safe)</span>
                                     </div>
                                 </div>
 
-                                <!-- Legend Icons Row (Matches Food / Transport / Education / Utilities / More icons) -->
-                                <div id="donutLegendGrid" class="grid grid-cols-5 gap-1.5 pt-2 text-center">
+                                <!-- Gauge Footer Stats -->
+                                <div class="grid grid-cols-2 gap-2.5 pt-1 text-center">
+                                    <div class="p-2.5 rounded-2xl bg-[#e6f9f2] border border-[#38c998]/30">
+                                        <span class="text-[10px] font-semibold text-emerald-700 block">ไม่พบความเสี่ยง (Safe)</span>
+                                        <span id="dashGaugeSafeSub" class="text-sm font-extrabold text-emerald-700">0 รายการ</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-2xl bg-[#fdeef1] border border-rose-200/80">
+                                        <span class="text-[10px] font-semibold text-rose-600 block">พบความเสี่ยง (Risk)</span>
+                                        <span id="dashGaugeRiskSub" class="text-sm font-extrabold text-rose-600">0 รายการ (0%)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Safe-Only Equipment Chart (Replaces Donut Chart): Shows Equipment Name, Safe Count & Areas/Departments -->
+                            <div class="soft-card p-5 sm:p-6 space-y-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-800">กราฟอุปกรณ์ที่ไม่พบความเสี่ยง (Safe)</h3>
+                                        <p id="safeOnlyChartSub" class="text-[11px] text-slate-400">แสดงชื่ออุปกรณ์ • จำนวนที่ปลอดภัย • พื้นที่/แผนก</p>
+                                    </div>
+                                    <span id="safeOnlyTotalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#e6f9f2] text-[#1fa97c] shrink-0">0 รายการ</span>
+                                </div>
+
+                                <div id="safeOnlyEquipmentChart" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                                     <!-- Populated by JS -->
                                 </div>
                             </div>
@@ -1511,41 +1547,64 @@
 
                 const listStats = filteredLists.map((l, idx) => {
                     const localItems = this.getAllItemsForListSync(l);
-                    let count = Number(l.itemCount) || localItems.length;
+                    let count = this.sheetConnected ? localItems.length : (Number(l.itemCount) || localItems.length);
                     let listUnsafe = 0;
+                    const safeDeptMap = {};
 
                     localItems.forEach(it => {
-                        const dept = this.readField(it, l.metaFields?.department);
+                        const dept = this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่';
                         if (deptFilter === 'ALL' || dept === deptFilter) {
-                            if (this.isItemUnsafe(it, l)) listUnsafe++;
+                            if (this.isItemUnsafe(it, l)) {
+                                listUnsafe++;
+                            } else {
+                                safeDeptMap[dept] = (safeDeptMap[dept] || 0) + 1;
+                            }
                         }
                     });
 
                     if (deptFilter !== 'ALL') {
-                        const matchingDeptItems = localItems.filter(it => this.readField(it, l.metaFields?.department) === deptFilter);
+                        const matchingDeptItems = localItems.filter(it => (this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่') === deptFilter);
                         count = matchingDeptItems.length;
                     }
 
+                    const listSafe = Math.max(0, count - listUnsafe);
                     totalCount += count;
                     unsafeCount += listUnsafe;
                     return {
                         list: l,
                         count,
+                        safe: listSafe,
                         unsafe: listUnsafe,
+                        safeDeptMap,
                         theme: PASTEL_THEMES[idx % PASTEL_THEMES.length]
                     };
                 }).sort((a, b) => b.count - a.count);
 
                 const safeCount = Math.max(0, totalCount - unsafeCount);
-                const safeRate = totalCount > 0 ? ((safeCount / totalCount) * 100).toFixed(1) : '100.0';
+                const safeRateNum = totalCount > 0 ? (safeCount / totalCount) * 100 : 100;
+                const safeRate = safeRateNum.toFixed(1);
+                const riskRate = totalCount > 0 ? ((unsafeCount / totalCount) * 100).toFixed(1) : '0.0';
 
                 document.getElementById('dashHeroTotal').textContent = totalCount.toLocaleString();
                 document.getElementById('dashHeroRateText').textContent = `อัตราความพร้อมใช้งาน ${safeRate}%`;
                 document.getElementById('dashSafeCount').textContent = safeCount.toLocaleString();
                 document.getElementById('dashUnsafeCount').textContent = unsafeCount.toLocaleString();
-                document.getElementById('donutCenterTotal').textContent = totalCount.toLocaleString();
                 const sideBadge = document.getElementById('sideTotalBadge');
                 if (sideBadge) sideBadge.textContent = totalCount.toLocaleString();
+
+                // Update Safety Equipment Percentage Gauge
+                const gaugeArc = document.getElementById('dashSafeGaugeArc');
+                if (gaugeArc) {
+                    const arcLen = 270.18;
+                    const pctClamped = totalCount > 0 ? Math.min(100, Math.max(0, safeRateNum)) : 0;
+                    gaugeArc.style.strokeDashoffset = String(arcLen - (arcLen * pctClamped) / 100);
+                }
+                const gaugePctEl = document.getElementById('dashSafeGaugePct');
+                if (gaugePctEl) gaugePctEl.textContent = `${totalCount > 0 ? safeRate : '0.0'}%`;
+                const gaugeSafeSub = document.getElementById('dashGaugeSafeSub');
+                if (gaugeSafeSub) gaugeSafeSub.textContent = `${safeCount.toLocaleString()} / ${totalCount.toLocaleString()} รายการ`;
+                const gaugeRiskSub = document.getElementById('dashGaugeRiskSub');
+                if (gaugeRiskSub) gaugeRiskSub.textContent = `${unsafeCount.toLocaleString()} รายการ (${riskRate}%)`;
 
                 // Render Breakdown Cards with Total + Pass (Green) / Fail (Red) Stacked Bar
                 const breakdownEl = document.getElementById('dashBreakdownList');
@@ -1553,7 +1612,7 @@
                     const activeStats = listStats.filter(s => s.count > 0);
                     const shownStats = activeStats.length > 0 ? activeStats : listStats.slice(0, 6);
                     breakdownEl.innerHTML = shownStats.map(st => {
-                        const safeN = Math.max(0, st.count - st.unsafe);
+                        const safeN = st.safe;
                         const failN = st.unsafe;
                         const safeBarPct = st.count > 0 ? Math.round((safeN / st.count) * 100) : 0;
                         const failBarPct = st.count > 0 ? Math.max(0, 100 - safeBarPct) : 0;
@@ -1582,60 +1641,69 @@
                     }).join('');
                 }
 
-                // Render Donut Chart & 5 Bottom Icon Legends
-                this.renderDonutChart(listStats.slice(0, 5), totalCount);
+                // Render Safe-Only Equipment Horizontal Bar Chart (Name, Safe Count, Areas/Departments)
+                this.renderSafeOnlyEquipmentChart(listStats, safeCount);
             },
 
-            renderDonutChart(topStats, totalCount) {
-                const ctx = document.getElementById('dashDonutChart');
-                if (!ctx) return;
+            renderSafeOnlyEquipmentChart(listStats, totalSafeCount) {
+                const container = document.getElementById('safeOnlyEquipmentChart');
+                const badge = document.getElementById('safeOnlyTotalBadge');
+                const sub = document.getElementById('safeOnlyChartSub');
+                if (badge) badge.textContent = `ปลอดภัย ${totalSafeCount.toLocaleString()} รายการ`;
+                if (!container) return;
 
-                const labels = topStats.map(s => s.list.shortName || s.list.browseTitle);
-                const dataVals = topStats.map(s => Math.max(1, s.count));
-                const colors = ['#ff9f59', '#4ea8de', '#9b7ede', '#f4b942', '#38c998'];
+                const safeLists = listStats
+                    .filter(s => s.safe > 0)
+                    .sort((a, b) => b.safe - a.safe);
 
-                if (this.donutChart) {
-                    this.donutChart.destroy();
+                if (sub) {
+                    sub.textContent = `พบ ${safeLists.length} หมวดอุปกรณ์ที่ผ่านเกณฑ์ • แสดงชื่อ จำนวน และพื้นที่`;
                 }
 
-                if (typeof Chart !== 'undefined') {
-                    this.donutChart = new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                            labels,
-                            datasets: [{
-                                data: dataVals,
-                                backgroundColor: colors,
-                                borderColor: '#ffffff',
-                                borderWidth: 4,
-                                borderRadius: 6
-                            }]
-                        },
-                        options: {
-                            cutout: '68%',
-                            responsive: true,
-                            maintainAspectRatio: true,
-                            plugins: {
-                                legend: { display: false }
-                            }
-                        }
-                    });
+                if (safeLists.length === 0) {
+                    container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">ยังไม่มีรายการอุปกรณ์ที่ปลอดภัยในตัวกรองนี้</div>`;
+                    return;
                 }
 
-                const legendEl = document.getElementById('donutLegendGrid');
-                if (legendEl) {
-                    legendEl.innerHTML = topStats.map((s, i) => {
-                        const pct = totalCount > 0 ? Math.round((s.count / totalCount) * 100) : 0;
-                        return `
-                        <div onclick="app.openEquipmentModule('${s.list.listName.replace(/'/g, "\\'")}')" class="cursor-pointer flex flex-col items-center gap-1 p-1 rounded-xl hover:bg-slate-50">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs text-white shadow-sm" style="background-color: ${colors[i % colors.length]};">
-                                <i class="fa-solid ${s.list.icon || 'fa-check'}"></i>
+                const maxSafe = Math.max(1, ...safeLists.map(s => s.safe));
+                container.innerHTML = safeLists.map(st => {
+                    const barPct = Math.max(12, Math.round((st.safe / maxSafe) * 100));
+                    const sharePct = totalSafeCount > 0 ? Math.round((st.safe / totalSafeCount) * 100) : 0;
+                    const deptEntries = Object.entries(st.safeDeptMap || {}).sort((a, b) => b[1] - a[1]);
+                    const areaChips = deptEntries.slice(0, 4).map(([dName, dCnt]) =>
+                        `<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200/80 text-[10px] font-semibold text-slate-600"><i class="fa-solid fa-location-dot text-emerald-500 mr-1"></i>${dName} (${dCnt})</span>`
+                    ).join('');
+                    const moreAreas = deptEntries.length > 4
+                        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">+${deptEntries.length - 4} พื้นที่</span>`
+                        : '';
+
+                    return `
+                    <div onclick="app.openEquipmentModule('${st.list.listName.replace(/'/g, "\\'")}')"
+                         class="p-3.5 rounded-2xl bg-[#f4fcf8] hover:bg-[#e9f9f1] border border-emerald-200/70 cursor-pointer transition space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
+                                    <i class="fa-solid ${st.list.icon || 'fa-shield-check'}"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${st.list.shortName || st.list.browseTitle}</span>
                             </div>
-                            <span class="text-[10px] font-bold text-slate-700 truncate w-full">${s.list.shortName}</span>
-                            <span class="text-[9px] text-slate-400 font-semibold">${pct}%</span>
-                        </div>`;
-                    }).join('');
-                }
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">
+                                ${st.safe.toLocaleString()} รายการ (${sharePct}%)
+                            </span>
+                        </div>
+
+                        <!-- Green Horizontal Bar -->
+                        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-emerald-100">
+                            <div class="h-full rounded-full bg-gradient-to-r from-[#38c998] to-[#10b981] transition-all duration-500" style="width: ${barPct}%;"></div>
+                        </div>
+
+                        <!-- Areas / Departments Chips -->
+                        ${deptEntries.length > 0 ? `
+                        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                            ${areaChips}${moreAreas}
+                        </div>` : ''}
+                    </div>`;
+                }).join('');
             },
 
             setHomeMode(mode) {
