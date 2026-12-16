@@ -561,6 +561,83 @@
                         </div>
 
                     </div>
+
+                    <!-- FULL-WIDTH SECTION: Department/Area × Equipment Pass/Fail Chart -->
+                    <div class="soft-card p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-800">
+                                        <i class="fa-solid fa-chart-column text-[#2cb687] mr-1.5"></i>กราฟสรุปการตรวจตามพื้นที่/แผนก และอุปกรณ์ที่ตรวจ
+                                    </h3>
+                                    <span id="deptEquipTotalBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e6f9f2] text-[#1fa97c]">0 พื้นที่</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    แสดงพื้นที่หรือแผนก • อุปกรณ์ที่ตรวจ • <span class="text-emerald-600 font-bold">จำนวนผ่าน (เขียว)</span> และ <span class="text-rose-600 font-bold">จำนวนไม่ผ่าน (แดง)</span>
+                                </p>
+                            </div>
+
+                            <!-- Interactive Controls: Filter Mode + Sort + Search -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="bg-slate-100 p-1 rounded-xl flex items-center text-[11px] font-bold">
+                                    <button type="button" id="btnDeptEqMode_ALL" onclick="app.setDeptEquipFilterMode('ALL')" class="px-2.5 py-1 rounded-lg bg-white text-[#1fa97c] shadow-sm transition">ทั้งหมด</button>
+                                    <button type="button" id="btnDeptEqMode_UNSAFE" onclick="app.setDeptEquipFilterMode('UNSAFE')" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-rose-600 transition">เฉพาะมีไม่ผ่าน</button>
+                                </div>
+
+                                <select id="deptEquipSortSelect" onchange="app.setDeptEquipSortMode(this.value)" class="bg-slate-100 hover:bg-slate-200/70 text-slate-700 font-semibold text-[11px] rounded-xl px-2.5 py-1.5 outline-none cursor-pointer border border-slate-200/80">
+                                    <option value="TOTAL">เรียง: ตรวจมากสุด</option>
+                                    <option value="UNSAFE">เรียง: ไม่ผ่านมากสุด</option>
+                                    <option value="SAFE">เรียง: ผ่านมากสุด</option>
+                                </select>
+
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-[10px] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="deptEquipSearchInput" oninput="app.onDeptEquipSearch(this.value)" placeholder="ค้นหาพื้นที่/อุปกรณ์..."
+                                        class="w-40 sm:w-48 pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-700 outline-none focus:border-[#38c998]" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Legend Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
+                            <div class="flex items-center gap-4 font-bold">
+                                <span class="flex items-center gap-1.5 text-emerald-600">
+                                    <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>จำนวนผ่าน (Safe)
+                                </span>
+                                <span class="flex items-center gap-1.5 text-rose-600">
+                                    <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>จำนวนไม่ผ่าน (Risk)
+                                </span>
+                            </div>
+                            <span id="deptEquipSubSummary" class="text-slate-400 font-medium">แตะที่แท่งกราฟหรือชื่ออุปกรณ์เพื่อดูรายละเอียด</span>
+                        </div>
+
+                        <!-- 2-Panel Responsive Layout: Left = Chart.js Stacked Bar Chart | Right = Area × Equipment Detail Bars -->
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                            <!-- Left: Chart.js Stacked Horizontal Bar Chart by Department/Area -->
+                            <div class="xl:col-span-6 bg-slate-50/70 border border-slate-200/70 rounded-2xl p-3.5 sm:p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold text-slate-700">กราฟแท่งเปรียบเทียบ ผ่าน / ไม่ผ่าน รายพื้นที่ (แผนก)</span>
+                                    <span class="text-[10px] text-slate-400">ชี้ที่แท่งเพื่อดูรายการอุปกรณ์</span>
+                                </div>
+                                <div id="dashDeptEquipChartWrap" class="w-full overflow-y-auto max-h-[460px] pr-1">
+                                    <div id="dashDeptEquipChartInner" style="position: relative; height: 320px;">
+                                        <canvas id="dashDeptEquipChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Detailed Breakdown Cards (Area/Dept -> Inspected Equipment -> Pass / Fail counts & bars) -->
+                            <div class="xl:col-span-6 space-y-2.5">
+                                <div class="flex items-center justify-between px-1">
+                                    <span class="text-xs font-bold text-slate-700">รายละเอียดอุปกรณ์ที่ตรวจในแต่ละพื้นที่/แผนก</span>
+                                    <span id="deptEquipListCount" class="text-[10px] font-bold text-slate-400">0 พื้นที่</span>
+                                </div>
+                                <div id="dashDeptEquipBreakdown" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ======================================================================= -->
@@ -1191,6 +1268,11 @@
             formAnswers: {},
             expandedCategories: { 0: true, 1: true },
             donutChart: null,
+            deptEquipChart: null,
+            deptEquipFilterMode: 'ALL',
+            deptEquipSortMode: 'TOTAL',
+            deptEquipSearch: '',
+            lastDeptEquipMap: {},
             msalInstance: null,
             accessToken: null,
             webhookUrl: localStorage.getItem('ksp_flow_webhook') || '',
@@ -1340,6 +1422,7 @@
                         });
 
                         this.updateConnectionUi(true, data.sheetName || 'Google Sheets', data.totalRecords || 0);
+                        this.populateDepartmentFilters();
                         this.populateReportEquipmentSelect();
                         this.renderDashboard();
                         this.renderHomeGrid();
@@ -1538,12 +1621,33 @@
                 return false;
             },
 
+            escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            },
+
             populateDepartmentFilters() {
                 const sel = document.getElementById('dashDeptFilter');
                 if (!sel) return;
-                const depts = this.config.defaultDepartments || [];
+                const currentVal = sel.value || 'ALL';
+                const deptSet = new Set(this.config.defaultDepartments || []);
+                (this.config.equipmentLists || []).forEach(l => {
+                    const items = this.getAllItemsForListSync(l);
+                    items.forEach(it => {
+                        const d = (this.readField(it, l.metaFields?.department) || '').toString().trim();
+                        if (d) deptSet.add(d);
+                    });
+                });
+                const depts = Array.from(deptSet);
                 sel.innerHTML = '<option value="ALL">ทุกแผนก (All Dept)</option>' +
-                    depts.map(d => `<option value="${d}">${d}</option>`).join('');
+                    depts.map(d => `<option value="${this.escapeHtml(d)}">${this.escapeHtml(d)}</option>`).join('');
+                if (currentVal !== 'ALL' && deptSet.has(currentVal)) {
+                    sel.value = currentVal;
+                }
             },
 
             populateReportEquipmentSelect() {
@@ -1609,6 +1713,7 @@
 
                 let totalCount = 0;
                 let unsafeCount = 0;
+                const deptEquipMap = {};
 
                 const listStats = filteredLists.map((l, idx) => {
                     const localItems = this.getAllItemsForListSync(l);
@@ -1617,17 +1722,37 @@
                     const riskDeptMap = {};
 
                     localItems.forEach(it => {
-                        const dept = this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่';
+                        const dept = (this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่').toString().trim() || 'ไม่ระบุพื้นที่';
                         if (deptFilter === 'ALL' || dept === deptFilter) {
-                            if (this.isItemUnsafe(it, l)) {
+                            const isUnsafe = this.isItemUnsafe(it, l);
+                            if (isUnsafe) {
                                 listUnsafe++;
                                 riskDeptMap[dept] = (riskDeptMap[dept] || 0) + 1;
                             }
+                            if (!deptEquipMap[dept]) {
+                                deptEquipMap[dept] = { dept, total: 0, safe: 0, unsafe: 0, equipments: {} };
+                            }
+                            deptEquipMap[dept].total++;
+                            if (isUnsafe) deptEquipMap[dept].unsafe++;
+                            else deptEquipMap[dept].safe++;
+
+                            if (!deptEquipMap[dept].equipments[l.listName]) {
+                                deptEquipMap[dept].equipments[l.listName] = {
+                                    list: l,
+                                    name: l.shortName || l.browseTitle || l.listName,
+                                    total: 0,
+                                    safe: 0,
+                                    unsafe: 0
+                                };
+                            }
+                            deptEquipMap[dept].equipments[l.listName].total++;
+                            if (isUnsafe) deptEquipMap[dept].equipments[l.listName].unsafe++;
+                            else deptEquipMap[dept].equipments[l.listName].safe++;
                         }
                     });
 
                     if (deptFilter !== 'ALL') {
-                        const matchingDeptItems = localItems.filter(it => (this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่') === deptFilter);
+                        const matchingDeptItems = localItems.filter(it => ((this.readField(it, l.metaFields?.department) || 'ไม่ระบุพื้นที่').toString().trim() || 'ไม่ระบุพื้นที่') === deptFilter);
                         count = matchingDeptItems.length;
                     }
 
@@ -1711,6 +1836,10 @@
 
                 // Render Risk-Only Equipment Horizontal Bar Chart (Name, Risk Count, Areas/Departments)
                 this.renderRiskOnlyEquipmentChart(listStats, unsafeCount);
+
+                // Render Department/Area × Equipment Pass/Fail Chart & Breakdown
+                this.lastDeptEquipMap = deptEquipMap;
+                this.renderDeptEquipChartSection();
             },
 
             renderRiskOnlyEquipmentChart(listStats, totalRiskCount) {
@@ -1770,6 +1899,269 @@
                         <div class="flex flex-wrap items-center gap-1 pt-0.5">
                             ${areaChips}${moreAreas}
                         </div>` : ''}
+                    </div>`;
+                }).join('');
+            },
+
+            setDeptEquipFilterMode(mode) {
+                this.deptEquipFilterMode = mode === 'UNSAFE' ? 'UNSAFE' : 'ALL';
+                const btnAll = document.getElementById('btnDeptEqMode_ALL');
+                const btnUnsafe = document.getElementById('btnDeptEqMode_UNSAFE');
+                if (btnAll && btnUnsafe) {
+                    if (this.deptEquipFilterMode === 'ALL') {
+                        btnAll.className = 'px-2.5 py-1 rounded-lg bg-white text-[#1fa97c] shadow-sm transition';
+                        btnUnsafe.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-rose-600 transition';
+                    } else {
+                        btnAll.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-[#1fa97c] transition';
+                        btnUnsafe.className = 'px-2.5 py-1 rounded-lg bg-white text-rose-600 shadow-sm transition';
+                    }
+                }
+                this.renderDeptEquipChartSection();
+            },
+
+            setDeptEquipSortMode(mode) {
+                this.deptEquipSortMode = mode || 'TOTAL';
+                this.renderDeptEquipChartSection();
+            },
+
+            onDeptEquipSearch(val) {
+                this.deptEquipSearch = (val || '').trim().toLowerCase();
+                this.renderDeptEquipChartSection();
+            },
+
+            async openDeptEquipmentReport(listName, deptName) {
+                const searchEl = document.getElementById('browseSearchInput');
+                if (searchEl) {
+                    searchEl.value = (deptName && deptName !== 'ไม่ระบุพื้นที่') ? deptName : '';
+                }
+                this.reportStatusFilter = 'ALL';
+                await this.openEquipmentModule(listName);
+                this.renderBrowseGallery();
+            },
+
+            renderDeptEquipChartSection() {
+                const badgeEl = document.getElementById('deptEquipTotalBadge');
+                const listCountEl = document.getElementById('deptEquipListCount');
+                const subEl = document.getElementById('deptEquipSubSummary');
+                const breakdownEl = document.getElementById('dashDeptEquipBreakdown');
+                const canvasEl = document.getElementById('dashDeptEquipChart');
+                const chartInnerEl = document.getElementById('dashDeptEquipChartInner');
+                if (!breakdownEl || !canvasEl) return;
+
+                const q = this.deptEquipSearch || '';
+                const onlyUnsafe = this.deptEquipFilterMode === 'UNSAFE';
+
+                // Transform and filter rows
+                let deptRows = Object.values(this.lastDeptEquipMap || {}).map(d => {
+                    const eqList = Object.values(d.equipments || {}).filter(eq => {
+                        if (onlyUnsafe && eq.unsafe <= 0) return false;
+                        if (q) {
+                            const matchDept = d.dept.toLowerCase().includes(q);
+                            const matchEq = eq.name.toLowerCase().includes(q) || (eq.list?.listName || '').toLowerCase().includes(q);
+                            return matchDept || matchEq;
+                        }
+                        return true;
+                    }).sort((a, b) => {
+                        if (this.deptEquipSortMode === 'UNSAFE') return (b.unsafe - a.unsafe) || (b.total - a.total);
+                        if (this.deptEquipSortMode === 'SAFE') return (b.safe - a.safe) || (b.total - a.total);
+                        return (b.total - a.total) || (b.unsafe - a.unsafe);
+                    });
+
+                    const safe = eqList.reduce((acc, e) => acc + e.safe, 0);
+                    const unsafe = eqList.reduce((acc, e) => acc + e.unsafe, 0);
+                    const total = safe + unsafe;
+                    return { dept: d.dept, total, safe, unsafe, eqList };
+                }).filter(row => row.total > 0);
+
+                // Sort departments
+                deptRows.sort((a, b) => {
+                    if (this.deptEquipSortMode === 'UNSAFE') return (b.unsafe - a.unsafe) || (b.total - a.total);
+                    if (this.deptEquipSortMode === 'SAFE') return (b.safe - a.safe) || (b.total - a.total);
+                    return (b.total - a.total) || (b.unsafe - a.unsafe);
+                });
+
+                const sumSafe = deptRows.reduce((s, r) => s + r.safe, 0);
+                const sumUnsafe = deptRows.reduce((s, r) => s + r.unsafe, 0);
+                const sumTotal = sumSafe + sumUnsafe;
+                const totalPairs = deptRows.reduce((s, r) => s + r.eqList.length, 0);
+
+                if (badgeEl) badgeEl.textContent = `${deptRows.length} พื้นที่ • ${sumTotal.toLocaleString()} รายการ`;
+                if (listCountEl) listCountEl.textContent = `${deptRows.length} พื้นที่ / ${totalPairs} รายการอุปกรณ์`;
+                if (subEl) subEl.textContent = `รวมทั้งหมด ${sumTotal.toLocaleString()} • ผ่าน ${sumSafe.toLocaleString()} • ไม่ผ่าน ${sumUnsafe.toLocaleString()}`;
+
+                // 1. Render Chart.js Stacked Horizontal Bar Chart
+                if (this.deptEquipChart) {
+                    this.deptEquipChart.destroy();
+                    this.deptEquipChart = null;
+                }
+
+                if (deptRows.length === 0) {
+                    if (chartInnerEl) chartInnerEl.style.height = '180px';
+                    breakdownEl.innerHTML = `<div class="py-12 text-center text-xs text-slate-400 font-semibold"><i class="fa-solid fa-magnifying-glass text-lg block mb-1.5 text-slate-300"></i>ไม่พบข้อมูลการตรวจที่ตรงกับเงื่อนไข</div>`;
+                    return;
+                }
+
+                // Dynamic height for clean readable horizontal bars
+                const barHeight = Math.max(240, deptRows.length * 34 + 64);
+                if (chartInnerEl) chartInnerEl.style.height = `${barHeight}px`;
+
+                const labels = deptRows.map(r => r.dept.length > 22 ? r.dept.slice(0, 20) + '…' : r.dept);
+                const safeData = deptRows.map(r => r.safe);
+                const unsafeData = deptRows.map(r => r.unsafe);
+
+                if (typeof Chart !== 'undefined') {
+                    const ctx = canvasEl.getContext('2d');
+                    this.deptEquipChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [
+                                {
+                                    label: 'ผ่าน (Safe)',
+                                    data: safeData,
+                                    backgroundColor: '#10b981',
+                                    hoverBackgroundColor: '#059669',
+                                    borderRadius: { topLeft: 6, bottomLeft: 6, topRight: 0, bottomRight: 0 },
+                                    barThickness: 18
+                                },
+                                {
+                                    label: 'ไม่ผ่าน (Risk)',
+                                    data: unsafeData,
+                                    backgroundColor: '#ef4444',
+                                    hoverBackgroundColor: '#dc2626',
+                                    borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 6, bottomRight: 6 },
+                                    barThickness: 18
+                                }
+                            ]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                                    titleFont: { family: 'Prompt', size: 12, weight: 'bold' },
+                                    bodyFont: { family: 'Prompt', size: 11 },
+                                    padding: 10,
+                                    cornerRadius: 12,
+                                    callbacks: {
+                                        title: (items) => {
+                                            const idx = items[0]?.dataIndex ?? 0;
+                                            const r = deptRows[idx];
+                                            return r ? `พื้นที่/แผนก: ${r.dept}` : '';
+                                        },
+                                        afterBody: (items) => {
+                                            const idx = items[0]?.dataIndex ?? 0;
+                                            const r = deptRows[idx];
+                                            if (!r || !r.eqList.length) return [];
+                                            const lines = [`รวมทั้งหมด: ${r.total} รายการ`, '── อุปกรณ์ที่ตรวจ ──'];
+                                            r.eqList.slice(0, 8).forEach(eq => {
+                                                lines.push(`• ${eq.name}: ผ่าน ${eq.safe} | ไม่ผ่าน ${eq.unsafe}`);
+                                            });
+                                            if (r.eqList.length > 8) {
+                                                lines.push(`...และอีก ${r.eqList.length - 8} อุปกรณ์`);
+                                            }
+                                            return lines;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: true,
+                                    beginAtZero: true,
+                                    ticks: { precision: 0, font: { family: 'Prompt', size: 10 }, color: '#64748b' },
+                                    grid: { color: 'rgba(148, 163, 184, 0.18)' }
+                                },
+                                y: {
+                                    stacked: true,
+                                    ticks: { font: { family: 'Prompt', size: 11, weight: '600' }, color: '#334155' },
+                                    grid: { display: false }
+                                }
+                            },
+                            onClick: (evt, elements) => {
+                                if (elements && elements.length > 0) {
+                                    const idx = elements[0].index;
+                                    const targetCard = document.getElementById(`deptEquipCard_${idx}`);
+                                    if (targetCard) {
+                                        targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                        targetCard.classList.add('ring-2', 'ring-[#38c998]');
+                                        setTimeout(() => targetCard.classList.remove('ring-2', 'ring-[#38c998]'), 1600);
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // 2. Render Right-Side Detailed Cards: Area/Dept -> Each Inspected Equipment (Pass Green / Fail Red)
+                breakdownEl.innerHTML = deptRows.map((row, rIdx) => {
+                    const deptPassPct = row.total > 0 ? Math.round((row.safe / row.total) * 100) : 0;
+                    const deptFailPct = row.total > 0 ? Math.max(0, 100 - deptPassPct) : 0;
+                    const safeDeptJs = row.dept.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                    const eqRowsHtml = row.eqList.map(eq => {
+                        const eqPassPct = eq.total > 0 ? Math.round((eq.safe / eq.total) * 100) : 0;
+                        const eqFailPct = eq.total > 0 ? Math.max(0, 100 - eqPassPct) : 0;
+                        const imgSrc = EQUIPMENT_IMAGES[eq.list.listName];
+                        const thumb = imgSrc
+                            ? `<img src="${imgSrc}" alt="${this.escapeHtml(eq.name)}" loading="lazy" class="w-full h-full object-contain p-0.5 bg-white" />`
+                            : `<i class="fa-solid ${eq.list.icon || 'fa-screwdriver-wrench'} text-[11px] text-slate-500"></i>`;
+                        const safeListJs = eq.list.listName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                        return `
+                        <div onclick="app.openDeptEquipmentReport('${safeListJs}', '${safeDeptJs}')"
+                             class="flex items-center gap-2.5 p-2 rounded-xl bg-white hover:bg-[#f4fcf9] border border-slate-100 hover:border-[#38c998]/40 cursor-pointer transition">
+                            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                                ${thumb}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                    <span class="font-bold text-slate-700 truncate">${this.escapeHtml(eq.name)}</span>
+                                    <div class="flex items-center gap-1 text-[10px] font-bold shrink-0">
+                                        <span class="text-slate-500">รวม ${eq.total}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">ผ่าน ${eq.safe}</span>
+                                        <span class="px-1.5 py-0.5 rounded ${eq.unsafe > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400'}">ไม่ผ่าน ${eq.unsafe}</span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200/70 rounded-full mt-1.5 overflow-hidden flex">
+                                    ${eq.safe > 0 ? `<div class="h-full bg-emerald-500" style="width:${eqPassPct}%"></div>` : ''}
+                                    ${eq.unsafe > 0 ? `<div class="h-full bg-rose-500" style="width:${eqFailPct}%"></div>` : ''}
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                    return `
+                    <div id="deptEquipCard_${rIdx}" class="p-3.5 rounded-2xl bg-slate-50/90 border ${row.unsafe > 0 ? 'border-rose-200/80' : 'border-slate-200/80'} space-y-2.5 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-6 h-6 rounded-lg ${row.unsafe > 0 ? 'bg-rose-100 text-rose-600' : 'bg-[#e6f9f2] text-[#1fa97c]'} flex items-center justify-center text-[11px] shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${this.escapeHtml(row.dept)}</span>
+                                <span class="text-[10px] text-slate-400 font-semibold shrink-0">(${row.eqList.length} อุปกรณ์)</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px] font-extrabold shrink-0">
+                                <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">รวม ${row.total}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white">ผ่าน ${row.safe}</span>
+                                <span class="px-2 py-0.5 rounded-full ${row.unsafe > 0 ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-400'}">ไม่ผ่าน ${row.unsafe}</span>
+                            </div>
+                        </div>
+
+                        <!-- Department Overall Pass/Fail Stacked Bar -->
+                        <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden flex">
+                            ${row.safe > 0 ? `<div class="h-full bg-emerald-500 transition-all duration-500" style="width:${deptPassPct}%"></div>` : ''}
+                            ${row.unsafe > 0 ? `<div class="h-full bg-rose-500 transition-all duration-500" style="width:${deptFailPct}%"></div>` : ''}
+                        </div>
+
+                        <!-- Equipment Rows Inside This Area/Department -->
+                        <div class="space-y-1.5 pt-0.5">
+                            ${eqRowsHtml}
+                        </div>
                     </div>`;
                 }).join('');
             },
