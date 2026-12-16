@@ -1127,6 +1127,36 @@
             "รายการตรวจชุดตัดแก๊ส": `<svg viewBox="0 0 120 90" class="w-full h-full"><rect width="120" height="90" fill="#fff"/><rect x="64" y="18" width="16" height="56" rx="6" fill="#1e293b"/><rect x="40" y="38" width="20" height="36" rx="5" fill="#0284c7"/><path d="M35 20 H85 V76 H35" fill="none" stroke="#16a34a" stroke-width="3"/></svg>`
         };
 
+        // Real Equipment Product Photos (used across Dashboard Grid, Bubbles, Form Selector, and Category Cards)
+        const EQUIPMENT_IMAGES = {
+            "รายการตรวจรถแม็คโคร": "images/equipment/excavator.jpg",
+            "รายการตรวจรถตัก": "images/equipment/loader.jpg",
+            "รายการตรวจรถไถลาก": "images/equipment/tractor.jpg",
+            "รายการตรวจนั่งร้าน": "images/equipment/scaffolding.jpg",
+            "รายการตรวจเครื่องเป่าลม": "images/equipment/blower.jpg",
+            "รายการตรวจชุดตัดแก๊ส": "images/equipment/gas-cutting.jpg",
+            "รายการตรวจเลื่อยไฟฟ้า": "images/equipment/circular-saw.jpg",
+            "รายการตรวจรถโฟล์คลิฟท์": "images/equipment/forklift.jpg",
+            "รายการตรวจเครนเหนือศีรษะ": "images/equipment/overhead-crane.png",
+            "รายการตรวจพัดลม": "images/equipment/fan.jpg",
+            "รายการตรวจเครื่องกว้าน": "images/equipment/electric-hoist.jpg",
+            "รายการตรวจเข็มขัดนิรภัย": "images/equipment/safety-harness.jpg",
+            "รายการตรวจปลั๊กไฟ สายไฟ": "images/equipment/power-plug-box.png",
+            "รายการตรวจบันได": "images/equipment/ladder.png",
+            "รายการตรวจเครื่องแยงจุ๊บ": "images/equipment/tube-cleaner.jpg",
+            "รายการตรวจไฟเบอร์": "images/equipment/cutoff-saw.jpg",
+            "รายการตรวจหินเจียร": "images/equipment/angle-grinder.png",
+            "รายการตรวจสว่าน": "images/equipment/drill.jpg",
+            "รายการตรวจตู้เชื่อม": "images/equipment/welding-machine.png",
+            "รายการตรวจสเก็น": "images/equipment/shackle.png",
+            "รายการตรวจรอกสาว": "images/equipment/chain-block.jpg",
+            "รายการตรวจรอกโยก": "images/equipment/lever-hoist.jpg",
+            "รายการตรวจสลิง": "images/equipment/wire-sling.jpg",
+            "Webbing Sling": "images/equipment/webbing-sling.jpg",
+            "รายการตรวจรถลากพาเลท": "images/equipment/pallet-jack.png",
+            "รายการตรวจแคลมป์ยกแผ่นเหล็ก": "images/equipment/plate-clamp.png"
+        };
+
         // Pastel color palettes matching the Family Budget reference UI
         const PASTEL_THEMES = [
             { name: 'peach', bg: '#fff2e6', border: '#ffd8b8', text: '#e8772e', bar: '#ff9f59', iconBg: '#ffe4cc' },
@@ -1555,11 +1585,15 @@
                         const active = this.activeGroupFilter === l.listName;
                         const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
                         const safeName = l.listName.replace(/'/g, "\\'");
+                        const imgSrc = EQUIPMENT_IMAGES[l.listName];
+                        const innerVisual = imgSrc
+                            ? `<img src="${imgSrc}" alt="${l.shortName || ''}" loading="lazy" class="w-full h-full object-contain p-1 rounded-full bg-white" />`
+                            : `<i class="fa-solid ${l.icon || 'fa-screwdriver-wrench'}"></i>`;
                         return `
                         <button type="button" onclick="app.setGroupFilter('${safeName}')" class="flex flex-col items-center gap-1 shrink-0 w-16 group">
-                            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm transition shadow-sm relative ${active ? 'ring-2 ring-offset-2 ring-[#2cb687] scale-105' : 'opacity-85 hover:opacity-100'}"
-                                 style="background-color: ${theme.bg}; color: ${theme.text}; border: 1.5px solid ${theme.border};">
-                                <i class="fa-solid ${l.icon || 'fa-screwdriver-wrench'}"></i>
+                            <div class="w-11 h-11 rounded-full flex items-center justify-center text-sm transition shadow-sm relative overflow-hidden ${active ? 'ring-2 ring-offset-2 ring-[#2cb687] scale-105' : 'opacity-90 hover:opacity-100'}"
+                                 style="background-color: ${imgSrc ? '#ffffff' : theme.bg}; color: ${theme.text}; border: 1.5px solid ${active ? '#2cb687' : theme.border};">
+                                ${innerVisual}
                             </div>
                             <span class="text-[10px] ${active ? 'font-bold text-slate-800' : 'font-medium text-slate-400'} truncate w-full text-center">${l.shortName || l.btnLabel}</span>
                         </button>`;
@@ -1646,12 +1680,16 @@
                         const failN = st.unsafe;
                         const safeBarPct = st.count > 0 ? Math.round((safeN / st.count) * 100) : 0;
                         const failBarPct = st.count > 0 ? Math.max(0, 100 - safeBarPct) : 0;
+                        const imgSrc = EQUIPMENT_IMAGES[st.list.listName];
+                        const iconInner = imgSrc
+                            ? `<img src="${imgSrc}" alt="${st.list.shortName || ''}" loading="lazy" class="w-full h-full object-contain p-1 rounded-xl bg-white" />`
+                            : `<i class="fa-solid ${st.list.icon || 'fa-screwdriver-wrench'}"></i>`;
                         return `
                         <div onclick="app.openEquipmentModule('${st.list.listName.replace(/'/g, "\\'")}')"
                              class="p-3.5 rounded-2xl cursor-pointer transition hover:scale-[1.01] flex items-center gap-3.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/70">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 shadow-sm"
-                                 style="background-color: ${st.theme.iconBg}; color: ${st.theme.text};">
-                                <i class="fa-solid ${st.list.icon || 'fa-screwdriver-wrench'}"></i>
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-base shrink-0 shadow-sm overflow-hidden"
+                                 style="background-color: ${imgSrc ? '#ffffff' : st.theme.iconBg}; color: ${st.theme.text}; border: 1px solid ${st.theme.border};">
+                                ${iconInner}
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
@@ -1712,9 +1750,9 @@
                          class="p-3.5 rounded-2xl bg-[#fff5f6] hover:bg-[#fdeef1] border border-rose-200/80 cursor-pointer transition space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
-                                    <i class="fa-solid ${st.list.icon || 'fa-triangle-exclamation'}"></i>
-                                </span>
+                                ${EQUIPMENT_IMAGES[st.list.listName]
+                                    ? `<span class="w-8 h-8 rounded-xl bg-white border border-rose-200 flex items-center justify-center shrink-0 shadow-sm overflow-hidden p-0.5"><img src="${EQUIPMENT_IMAGES[st.list.listName]}" alt="${st.list.shortName || ''}" loading="lazy" class="w-full h-full object-contain" /></span>`
+                                    : `<span class="w-7 h-7 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm"><i class="fa-solid ${st.list.icon || 'fa-triangle-exclamation'}"></i></span>`}
                                 <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${st.list.shortName || st.list.browseTitle}</span>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
@@ -1760,7 +1798,10 @@
 
                 grid.innerHTML = lists.map((l, idx) => {
                     const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
-                    const svg = EQUIPMENT_SVGS[l.listName] || `<div class="w-full h-full flex items-center justify-center text-2xl" style="color:${theme.text}"><i class="fa-solid ${l.icon}"></i></div>`;
+                    const imgSrc = EQUIPMENT_IMAGES[l.listName];
+                    const thumbHtml = imgSrc
+                        ? `<img src="${imgSrc}" alt="${l.shortName || ''}" loading="lazy" class="w-full h-full object-contain" />`
+                        : (EQUIPMENT_SVGS[l.listName] || `<div class="w-full h-full flex items-center justify-center text-2xl" style="color:${theme.text}"><i class="fa-solid ${l.icon}"></i></div>`);
                     const localItems = this.getAllItemsForListSync(l);
                     const totalN = this.sheetConnected ? localItems.length : Math.max(Number(l.itemCount) || 0, localItems.length);
                     let failN = 0;
@@ -1774,7 +1815,7 @@
                          class="cursor-pointer group rounded-2xl p-2 transition hover:-translate-y-0.5 flex flex-col items-center gap-1.5 border"
                          style="background-color: ${theme.bg}; border-color: ${theme.border};">
                         <div class="w-full aspect-[4/3] bg-white rounded-xl overflow-hidden p-1.5 relative flex items-center justify-center shadow-sm">
-                            ${svg}
+                            ${thumbHtml}
                             <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-800/85 text-white" title="ตรวจทั้งหมด">${totalN}</span>
                         </div>
                         <span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${l.shortName || l.btnLabel}</span>
@@ -1826,14 +1867,19 @@
                     const safeBarPct = totalN > 0 ? Math.round((safeN / totalN) * 100) : 0;
                     const failBarPct = totalN > 0 ? Math.max(0, 100 - safeBarPct) : 0;
 
+                    const catImgSrc = EQUIPMENT_IMAGES[l.listName];
+                    const catIconHtml = catImgSrc
+                        ? `<img src="${catImgSrc}" alt="${l.shortName || ''}" loading="lazy" class="w-full h-full object-contain p-1 rounded-2xl bg-white" />`
+                        : `<i class="fa-solid ${l.icon || 'fa-clipboard-check'}"></i>`;
+
                     return `
                     <div class="rounded-3xl overflow-hidden transition shadow-sm" style="background-color: ${theme.bg}; border: 1.5px solid ${theme.border};">
                         <!-- Pastel Header Bar -->
                         <div onclick="app.toggleCategoryCollapse(${idx})" class="p-4 flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0 shadow-sm"
-                                     style="background-color: ${theme.iconBg}; color: ${theme.text};">
-                                    <i class="fa-solid ${l.icon || 'fa-clipboard-check'}"></i>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-base shrink-0 shadow-sm overflow-hidden"
+                                     style="background-color: ${catImgSrc ? '#ffffff' : theme.iconBg}; color: ${theme.text}; border: 1px solid ${theme.border};">
+                                    ${catIconHtml}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1.5">
@@ -2260,12 +2306,15 @@
                     avatarsEl.innerHTML = this.config.equipmentLists.map((l, idx) => {
                         const active = l.listName === listObj.listName;
                         const theme = PASTEL_THEMES[idx % PASTEL_THEMES.length];
+                        const fImg = EQUIPMENT_IMAGES[l.listName];
                         return `
                         <button type="button" onclick="app.selectFormEquipment('${l.listName.replace(/'/g, "\\'")}')"
                                 class="flex flex-col items-center gap-1.5 shrink-0 group">
-                            <div class="w-14 h-14 rounded-full flex items-center justify-center text-lg relative transition ${active ? 'ring-3 ring-[#2cb687] scale-105 shadow-md' : 'opacity-75 hover:opacity-100'}"
-                                 style="background-color: ${theme.bg}; color: ${theme.text}; border: 2px solid ${active ? '#2cb687' : theme.border};">
-                                <i class="fa-solid ${l.icon || 'fa-screwdriver-wrench'}"></i>
+                            <div class="w-14 h-14 rounded-full flex items-center justify-center text-lg relative transition ${active ? 'ring-3 ring-[#2cb687] scale-105 shadow-md' : 'opacity-85 hover:opacity-100'}"
+                                 style="background-color: ${fImg ? '#ffffff' : theme.bg}; color: ${theme.text}; border: 2px solid ${active ? '#2cb687' : theme.border};">
+                                ${fImg
+                                    ? `<img src="${fImg}" alt="${l.shortName || ''}" loading="lazy" class="w-full h-full object-contain p-1.5 rounded-full" />`
+                                    : `<i class="fa-solid ${l.icon || 'fa-screwdriver-wrench'}"></i>`}
                                 ${active ? '<span class="w-5 h-5 rounded-full bg-[#2cb687] text-white text-[10px] flex items-center justify-center absolute -bottom-0.5 -right-0.5 shadow"><i class="fa-solid fa-check"></i></span>' : ''}
                             </div>
                             <span class="text-[11px] ${active ? 'font-extrabold text-slate-800' : 'font-medium text-slate-400'} max-w-[72px] truncate">${l.shortName || l.btnLabel}</span>
